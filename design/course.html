@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude AIO - MyWiki</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="article.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div class="app">
+
+    <aside class="sidebar" aria-label="Điều hướng">
+      <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true">W</span>MyWiki</a>
+      <button class="sidebar__toggle" type="button" aria-expanded="false">☰ Menu</button>
+      <form class="search" role="search" onsubmit="return false">
+        <span class="search__icon" aria-hidden="true">⌕</span>
+        <input class="search__input" type="search" placeholder="Tìm kiếm trong sổ tay" aria-label="Tìm kiếm">
+      </form>
+      <nav class="nav" aria-label="Giáo trình và bài viết cùng chủ đề">
+        <a class="nav__up" href="topic.html">← AI Engineering</a>
+        <p class="nav__heading">📘 Claude AIO</p>
+        <div class="nav__sub">
+          <a class="nav__link" href="article.html"><span class="nav__num">01</span>Giới thiệu</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">02</span>Cài đặt</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">03</span>Lệnh cơ bản</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">04</span>Quản lý ngữ cảnh</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">05</span>Subagents</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">06</span>Hooks</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">07</span>Skills</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">08</span>Quy trình thực chiến</a>
+        </div>
+        <hr class="nav__divider">
+        <p class="nav__heading">Cùng chủ đề</p>
+        <a class="nav__link" href="course.html" aria-current="page"><span class="nav__icon" aria-hidden="true">📘</span>Claude AIO</a>
+        <a class="nav__link" href="article.html"><span class="nav__icon" aria-hidden="true">⚡</span>Superpowers</a>
+        <a class="nav__link" href="article.html"><span class="nav__icon" aria-hidden="true">🧭</span>GSD Framework</a>
+        <a class="nav__link" href="article.html"><span class="nav__icon" aria-hidden="true">🧱</span>Gstack</a>
+      </nav>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="main__inner">
+        <nav aria-label="Vị trí hiện tại">
+          <ol class="breadcrumb">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="topic.html">AI Engineering</a></li>
+            <li aria-current="page">Claude AIO</li>
+          </ol>
+        </nav>
+
+        <header class="page-head">
+          <p class="page-head__eyebrow">Giáo trình · 8 bài</p>
+          <h1>📘 Claude AIO</h1>
+          <p class="page-head__lead">Giáo trình đầy đủ về Claude Code, đi từ cài đặt đến quy trình làm việc nâng cao. Đọc theo thứ tự để nắm hệ thống.</p>
+        </header>
+
+        <ol class="lessons">
+          <li><a class="lesson" href="article.html"><span class="lesson__no" aria-hidden="true">01</span><span><h2 class="lesson__title">Giới thiệu</h2><p class="lesson__desc">Claude Code là gì và nó khác gì so với các trợ lý lập trình khác.</p></span></a></li>
+          <li><a class="lesson" href="article.html"><span class="lesson__no" aria-hidden="true">02</span><span><h2 class="lesson__title">Cài đặt</h2><p class="lesson__desc">Cài đặt trên Windows, macOS, Linux và đăng nhập lần đầu.</p></span></a></li>
+          <li><a class="lesson" href="article.html"><span class="lesson__no" aria-hidden="true">03</span><span><h2 class="lesson__title">Lệnh cơ bản</h2><p class="lesson__desc">Các lệnh slash, chế độ quyền và cách điều khiển phiên làm việc.</p></span></a></li>
+          <li><a class="lesson" href="article.html"><span class="lesson__no" aria-hidden="true">04</span><span><h2 class="lesson__title">Quản lý ngữ cảnh</h2><p class="lesson__desc">CLAUDE.md, bộ nhớ và cách giữ cửa sổ ngữ cảnh gọn gàng.</p></span></a></li>
+          <li><a class="lesson" href="article.html"><span class="lesson__no" aria-hidden="true">05</span><span><h2 class="lesson__title">Subagents</h2><p class="lesson__desc">Chia việc cho nhiều agent chạy song song và khi nào nên dùng.</p></span></a></li>
+          <li><a class="lesson" href="article.html"><span class="lesson__no" aria-hidden="true">06</span><span><h2 class="lesson__title">Hooks</h2><p class="lesson__desc">Tự động hóa kiểm tra và định dạng trước hoặc sau mỗi lần dùng công cụ.</p></span></a></li>
+          <li><a class="lesson" href="article.html"><span class="lesson__no" aria-hidden="true">07</span><span><h2 class="lesson__title">Skills</h2><p class="lesson__desc">Đóng gói quy trình thành skill dùng lại được giữa các dự án.</p></span></a></li>
+          <li><a class="lesson" href="article.html"><span class="lesson__no" aria-hidden="true">08</span><span><h2 class="lesson__title">Quy trình thực chiến</h2><p class="lesson__desc">Ghép các phần trên thành quy trình làm một tính năng từ đầu đến cuối.</p></span></a></li>
+        </ol>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

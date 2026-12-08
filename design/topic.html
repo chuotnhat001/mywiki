@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Engineering - MyWiki</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="article.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div class="app">
+
+    <aside class="sidebar" aria-label="Điều hướng">
+      <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true">W</span>MyWiki</a>
+      <button class="sidebar__toggle" type="button" aria-expanded="false">☰ Menu</button>
+      <form class="search" role="search" onsubmit="return false">
+        <span class="search__icon" aria-hidden="true">⌕</span>
+        <input class="search__input" type="search" placeholder="Tìm kiếm trong sổ tay" aria-label="Tìm kiếm">
+      </form>
+      <nav class="nav" aria-label="Bài viết trong chủ đề">
+        <a class="nav__up" href="index.html">← Trang chủ</a>
+        <p class="nav__heading">🤖 AI Engineering</p>
+        <a class="nav__link" href="course.html"><span class="nav__icon" aria-hidden="true">📘</span>Claude AIO</a>
+        <a class="nav__link" href="article.html"><span class="nav__icon" aria-hidden="true">⚡</span>Superpowers</a>
+        <a class="nav__link" href="article.html"><span class="nav__icon" aria-hidden="true">🧭</span>GSD Framework</a>
+        <a class="nav__link" href="article.html"><span class="nav__icon" aria-hidden="true">🧱</span>Gstack</a>
+      </nav>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="main__inner">
+        <nav aria-label="Vị trí hiện tại">
+          <ol class="breadcrumb">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li aria-current="page">AI Engineering</li>
+          </ol>
+        </nav>
+
+        <header class="page-head">
+          <p class="page-head__eyebrow">Chủ đề · 4 bài viết</p>
+          <h1>🤖 AI Engineering</h1>
+          <p class="page-head__lead">Công cụ, framework và quy trình làm việc với AI trong phát triển phần mềm.</p>
+        </header>
+
+        <div class="grid grid--articles">
+          <a class="card card--course" href="course.html">
+            <span class="card__icon" aria-hidden="true">📘</span>
+            <h2 class="card__title">Claude AIO</h2>
+            <p class="card__desc">Giáo trình đầy đủ về Claude Code, từ cài đặt đến quy trình làm việc nâng cao.</p>
+            <div class="card__meta"><span class="badge badge--course">Giáo trình · 8 bài</span></div>
+          </a>
+          <a class="card" href="article.html">
+            <span class="card__icon" aria-hidden="true">⚡</span>
+            <h2 class="card__title">Superpowers</h2>
+            <p class="card__desc">Bộ kỹ năng giúp agent làm việc theo quy trình: lập kế hoạch, TDD, review.</p>
+          </a>
+          <a class="card" href="article.html">
+            <span class="card__icon" aria-hidden="true">🧭</span>
+            <h2 class="card__title">GSD Framework</h2>
+            <p class="card__desc">Giữ ngữ cảnh ổn định cho dự án dài hơi qua nhiều phiên làm việc.</p>
+          </a>
+          <a class="card" href="article.html">
+            <span class="card__icon" aria-hidden="true">🧱</span>
+            <h2 class="card__title">Gstack</h2>
+            <p class="card__desc">Các vai trò review giúp chốt phạm vi, kiến trúc và chất lượng trước khi code.</p>
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

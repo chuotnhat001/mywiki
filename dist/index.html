@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyWiki - MyWiki</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div class="app">
+<aside class="sidebar" aria-label="Điều hướng">
+  <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true">W</span>MyWiki</a>
+  <button class="sidebar__toggle" type="button" aria-expanded="false">☰ Menu</button>
+  <form class="search" role="search" onsubmit="return false">
+    <span class="search__icon" aria-hidden="true">⌕</span>
+    <input class="search__input" type="search" placeholder="Tìm kiếm trong sổ tay" aria-label="Tìm kiếm">
+  </form>
+  <nav class="nav" aria-label="Điều hướng nội dung">
+<p class="nav__heading">Chủ đề</p>
+<a class="nav__link" href="index.html" aria-current="page"><span class="nav__icon" aria-hidden="true">🏠</span>Trang chủ</a>
+<hr class="nav__divider">
+<a class="nav__link" href="ai-engineering/index.html"><span class="nav__icon" aria-hidden="true">🤖</span>AI Engineering</a>
+  </nav>
+</aside>
+    <main class="main" id="main">
+<div class="main__inner">
+<header class="page-head">
+  <p class="page-head__eyebrow">Sổ tay cá nhân</p>
+  <h1>MyWiki</h1>
+  <p class="page-head__lead">Kho tri thức do tôi sưu tầm, chọn lọc và tổng hợp.</p>
+</header>
+<section aria-labelledby="h-topics"><h2 class="section__title" id="h-topics">Chủ đề</h2><div class="grid grid--topics"><a class="card card--topic" href="ai-engineering/index.html">
+  <span class="card__icon" aria-hidden="true">🤖</span>
+  <h3 class="card__title">AI Engineering</h3>
+  <p class="card__desc">Công cụ, framework và quy trình làm việc với AI trong phát triển phần mềm.</p>
+  <div class="card__meta"><span class="badge">2 bài viết</span></div>
+</a></div></section>
+<section class="section" aria-labelledby="h-latest"><h2 class="section__title" id="h-latest">Bài viết mới nhất</h2><div class="grid grid--articles"><a class="card" href="ai-engineering/claude-code-cho-startup.html">
+  <span class="card__icon" aria-hidden="true">🚀</span>
+  <h3 class="card__title">Hướng dẫn Claude Code dành cho Startup</h3>
+  <p class="card__desc">Hướng dẫn đưa Claude Code vào quy trình làm việc của startup, từ cài đặt đến thực hành.</p>
+  <div class="card__meta"><span>AI Engineering</span></div>
+</a>
+<a class="card" href="ai-engineering/harness-engineering.html">
+  <span class="card__icon" aria-hidden="true">🧭</span>
+  <h3 class="card__title">Harness Engineering — Agent = Model + Harness: Cẩm nang 6 lớp cho production</h3>
+  <p class="card__desc">Cẩm nang 6 lớp để xây khung vận hành (harness) cho agent AI trong môi trường production.</p>
+  <div class="card__meta"><span>AI Engineering</span></div>
+</a></div></section>
+</div>
+    </main>
+
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harness Engineering — Agent = Model + Harness: Cẩm nang 6 lớp cho production - MyWiki</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div class="app app--detail">
+<aside class="sidebar" aria-label="Điều hướng">
+  <a class="brand" href="../index.html"><span class="brand__mark" aria-hidden="true">W</span>MyWiki</a>
+  <button class="sidebar__toggle" type="button" aria-expanded="false">☰ Menu</button>
+  <form class="search" role="search" onsubmit="return false">
+    <span class="search__icon" aria-hidden="true">⌕</span>
+    <input class="search__input" type="search" placeholder="Tìm kiếm trong sổ tay" aria-label="Tìm kiếm">
+  </form>
+  <nav class="nav" aria-label="Điều hướng nội dung">
+<a class="nav__up" href="../index.html">⌂ Trang chủ</a>
+<a class="nav__up" href="index.html">← AI Engineering</a>
+<p class="nav__heading">Cùng chủ đề</p>
+<a class="nav__link" href="claude-code-cho-startup.html"><span class="nav__icon" aria-hidden="true">🚀</span>Claude Code cho Startup</a>
+<a class="nav__link" href="harness-engineering.html" aria-current="page"><span class="nav__icon" aria-hidden="true">🧭</span>Harness Engineering</a>
+  </nav>
+</aside>
+    <main class="main" id="main">
+<article class="doc">
+<nav aria-label="Vị trí hiện tại"><ol class="breadcrumb"><li><a href="../index.html">Trang chủ</a></li><li><a href="index.html">AI Engineering</a></li><li aria-current="page">Harness Engineering — Agent = Model + Harness: Cẩm nang 6 lớp cho production</li></ol></nav>
+<h1 class="doc-title">Harness Engineering — Agent = Model + Harness: Cẩm nang 6 lớp cho production</h1>
+<!-- ============ NỀN TẢNG ============ -->
+<div class="part">Nền tảng</div>
+
+<section class="block abstract" id="abstract">
+  <h2 id="tom-tat-tong-quan-kien-truc"><span class="no">—</span>Tóm tắt &amp; Tổng quan kiến trúc</h2>
+  <p class="note ed">Ghi chú chuyển đổi: số thứ tự và trình tự các mục được giữ nguyên như tài liệu gốc (bản gốc không có mục XIII, dùng số XIV hai lần, và đặt các mục XVI–XVIII trước XIV–XV).</p>
+
+  <figure>
+    <div class="fig" role="img" aria-label="Kiến trúc harness 6 lớp: Hướng dẫn cấp đầu vào cho Vòng lặp agent, vòng lặp chuyển kết quả sang Cảm biến; Bộ nhớ, Phân quyền và Khả năng quan sát nằm bên dưới từng khối.">
+      <div class="fbox steer"><h4>HƯỚNG DẪN (GUIDES)</h4><ul><li>AGENTS.md</li><li>File quy tắc</li><li>Ràng buộc</li><li>Ví dụ mẫu</li></ul></div>
+      <div class="farr" aria-hidden="true">→</div>
+      <div class="fbox core"><h4>VÒNG LẶP AGENT (AGENTIC LOOP)</h4><ul><li>Lập kế hoạch &gt; Thực thi</li><li>Kiểm chứng &gt; Sửa lỗi</li><li>Thử lại / Chuyển cấp</li></ul></div>
+      <div class="farr" aria-hidden="true">→</div>
+      <div class="fbox steer"><h4>CẢM BIẾN (SENSORS)</h4><ul><li>Linter</li><li>Kiểm thử (test)</li><li>Bộ xác thực (validator)</li><li>LLM-as-judge</li></ul></div>
+
+      <div class="fdown" aria-hidden="true">↓</div><div></div>
+      <div class="fdown" aria-hidden="true">↓</div><div></div>
+      <div class="fdown" aria-hidden="true">↓</div>
+
+      <div class="fbox base"><h4>BỘ NHỚ (MEMORY)</h4><ul><li>File trạng thái</li><li>Sản phẩm đầu ra (artifact)</li><li>Nhật ký quyết định</li></ul></div>
+      <div></div>
+      <div class="fbox base"><h4>PHÂN QUYỀN (PERMISSIONS)</h4><ul><li>Ngân sách công cụ</li><li>Giới hạn ghi</li><li>Cổng phê duyệt</li></ul></div>
+      <div></div>
+      <div class="fbox base"><h4>KHẢ NĂNG QUAN SÁT (OBSERVABILITY)</h4><ul><li>Nhật ký truy vết (trace log)</li><li>Theo dõi chi phí</li><li>Chốt cảnh báo (trip wire)</li></ul></div>
+    </div>
+    <div class="fig-legend" aria-hidden="true">
+      <span><i style="background:var(--primary-light)"></i>Vòng lái (điều khiển tiến + phản hồi)</span>
+      <span><i style="background:var(--primary)"></i>Lõi thực thi</span>
+      <span><i style="background:var(--bg);border-color:var(--border)"></i>Nền tảng vận hành</span>
+    </div>
+    <figcaption><b>Hình 1.</b> Kiến trúc harness 6 lớp cho agent. Hướng dẫn và cảm biến tạo thành vòng lái (steering loop) gồm điều khiển tiến (feedforward) và phản hồi (feedback). Bộ nhớ, phân quyền và khả năng quan sát tạo thành nền tảng vận hành (runtime foundation). Vòng lặp agent nằm ở trung tâm, được giới hạn bởi cả năm lớp hỗ trợ.</figcaption>
+  </figure>
+
+  <h3 id="tom-tat">Tóm tắt</h3>
+  <p><span class="lead">95% agent AI trong doanh nghiệp không bao giờ đến được môi trường production.</span> Chúng demo rất ấn tượng, vượt qua vòng duyệt ngân sách, rồi lặng lẽ chết ở giai đoạn tiền production. Khoảng trống này có một cái tên: harness engineering (kỹ thuật xây dựng khung vận hành). Tài liệu này trình bày kiến trúc sáu lớp hoàn chỉnh, thứ phân biệt những agent được đưa vào vận hành với những bản thử nghiệm bị bỏ dở. Công thức: <b>Agent = Model + Harness</b>. Mô hình cung cấp khả năng suy luận. Harness cung cấp mọi thứ còn lại: hướng dẫn (guide) ngăn chặn các lỗi đã biết, cảm biến (sensor) phát hiện lỗi mới, vòng lặp agent với số lần thử lại có giới hạn, bộ nhớ bền vững, phân quyền được thực thi và khả năng quan sát đầy đủ. Chúng tôi tổng hợp bằng chứng từ năm nguồn cho thấy chỉ riêng việc thay đổi harness đã tạo ra mức cải thiện lớn hơn việc nâng cấp mô hình: chênh lệch 44 điểm trên benchmark với cùng một mô hình, tăng 25 bậc xếp hạng trên Terminal Bench mà không đổi mô hình, và một codebase một triệu dòng không có dòng code nào được viết thủ công.</p>
+
+  <div class="stats">
+    <div class="stat"><b>95%</b><span>agent AI doanh nghiệp không bao giờ đến được production</span><div class="bar"><i style="width:95%"></i></div></div>
+    <div class="stat"><b>+44 điểm</b><span>chênh lệch benchmark trên cùng một mô hình (GAIA)</span><div class="bar"><i style="width:44%"></i></div></div>
+    <div class="stat"><b>+25 bậc</b><span>trên Terminal Bench mà không thay đổi mô hình</span><div class="bar"><i style="width:83%"></i></div></div>
+    <div class="stat"><b>1 triệu dòng</b><span>codebase không có dòng code nào viết thủ công</span><div class="bar"><i style="width:100%"></i></div></div>
+  </div>
+
+  <h3 id="tu-khoa-index-terms">Từ khóa (Index Terms)</h3>
+  <div class="tags">
+    <span class="badge">Harness engineering</span><span class="badge">agent harness</span><span class="badge">agent AI</span><span class="badge">hướng dẫn và cảm biến</span><span class="badge">vòng lặp agent</span><span class="badge">AGENTS.md</span><span class="badge">CLAUDE.md</span><span class="badge">kiểm chứng</span><span class="badge">khả năng quan sát</span><span class="badge">nguyên lý bánh cóc (ratchet)</span><span class="badge">ngân sách năng lực</span>
+  </div>
+</section>
+
+<section class="block" id="s1">
+  <h2 id="i-van-de-nhung-ban-demo-khong-bao-gio-duoc-dua-vao-van-hanh"><span class="no">I.</span>Vấn đề: Những bản demo không bao giờ được đưa vào vận hành</h2>
+  <p class="kicker">Vì sao 95% agent AI thất bại trước khi lên production</p>
+  <p>Chatbot tạo ra câu trả lời. Agent tạo ra kết quả. Sự khác biệt không nằm ở mô hình. Sự khác biệt nằm ở hạ tầng biến một mô hình ngôn ngữ mang tính xác suất thành một hệ thống đáng tin cậy, có giới hạn và quan sát được. Ngày nay, mọi công cụ lập trình AI đều sinh được code. Thế nhưng nhiều code hơn không có nghĩa là code tốt hơn. Nghiên cứu của Faros cho thấy việc áp dụng AI đang tạo ra những thay đổi lớn hơn, phức tạp hơn và có phạm vi ảnh hưởng (blast radius) rộng hơn trước <a class="cite" href="#ref8">[8]</a>. Bề ngoài trông rất thuyết phục của đầu ra do AI tạo khiến việc phát hiện lỗi tốn nhiều công sức nhận thức.</p>
+  <p>Các agent trượt vòng đánh giá bảo mật, không đáp ứng yêu cầu về khả năng quan sát, bịa thông tin (hallucinate) ở các trường hợp biên, và thiếu cơ chế quản trị mà mọi doanh nghiệp đều cần. Khoảng cách giữa những gì agent làm được trong buổi demo và những gì nó phải làm trong production đã trở thành bài toán kỹ thuật định hình năm 2026.</p>
+
+  <h3 id="a-ba-thoi-ky">A. Ba thời kỳ</h3>
+  <p>Giai đoạn 2023–2024, ngành tập trung tối ưu prompt: cách diễn đạt, ví dụ mẫu, chuỗi suy luận (chain-of-thought). Năm 2025, ngành tập trung thiết kế hệ thống ngữ cảnh: RAG, MCP, bộ nhớ, truy xuất. Đến tháng 2/2026, giới thực hành hội tụ về một chuyên ngành thứ ba bao trùm cả hai: harness engineering.</p>
+  <div class="tbl-cap">Bảng I — Ba thời kỳ của kỹ thuật AI</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:28%">Thời kỳ</th><th>Trọng tâm</th><th>Tối ưu</th><th>Giới hạn</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Prompt Engineering (2023–24)</td><td>Một lượt hội thoại</td><td>Cách diễn đạt, ví dụ mẫu</td><td>Một lần tương tác</td></tr>
+      <tr><td class="lbl">Context Engineering (2025)</td><td>Ngữ cảnh hệ thống</td><td>RAG, MCP, bộ nhớ</td><td>Những gì mô hình nhìn thấy</td></tr>
+      <tr><td class="lbl">Harness Engineering (2026)</td><td>Toàn bộ môi trường</td><td>Thực thi, an toàn</td><td>Toàn bộ thời gian chạy (runtime)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Mỗi thời kỳ bao trùm thời kỳ trước. Một harness chứa các pipeline ngữ cảnh và prompt, nhưng còn bao gồm cả kiểm chứng, phân quyền, khả năng quan sát và lưu giữ trạng thái. Prompt engineering định hình những gì mô hình nói. Context engineering định hình những gì mô hình nhìn thấy. Harness engineering định hình những gì mô hình được làm, những gì tồn tại sau sự cố, những gì được phép xảy ra, và thế nào là hoàn thành thành công <a class="cite" href="#ref3">[3]</a>.</p>
+
+  <h3 id="b-cam-nang-nay-danh-cho-ai">B. Cẩm nang này dành cho ai</h3>
+  <p>Tài liệu này dành cho kỹ sư, người vận hành, nhà sáng lập và các nhóm nhỏ đã dùng agent AI và muốn chúng hoạt động ổn định mà không cần giám sát liên tục. Không cần framework agent tùy chỉnh. Kiến trúc này áp dụng được cho agent lập trình, agent nghiên cứu, agent vận hành, và bất kỳ quy trình nào mà LLM phải hành động tự chủ.</p>
+</section>
+
+<section class="block" id="s2">
+  <h2 id="ii-cong-thuc-agent-model-harness"><span class="no">II.</span>Công thức: Agent = Model + Harness</h2>
+  <p class="kicker">Một bài blog đã định hình năm 2026 như thế nào</p>
+  <p>Ngày 5/2/2026, Mitchell Hashimoto, đồng sáng lập HashiCorp và tác giả của Terraform, Vagrant và Ghostty, đăng bài blog "My AI Adoption Journey" (Hành trình áp dụng AI của tôi) <a class="cite" href="#ref1">[1]</a>. Trong đó, ông mô tả một nguyên tắc làm việc mà ông xây dựng khi cộng tác với các agent lập trình AI:</p>
+  <blockquote class="quote">"Bất cứ khi nào bạn thấy agent mắc lỗi, hãy dành thời gian thiết kế một giải pháp để agent không bao giờ mắc lại lỗi đó nữa."<cite>— Mitchell Hashimoto <a class="cite" href="#ref1">[1]</a></cite></blockquote>
+  <p>Vài ngày sau, kỹ sư OpenAI Ryan Lopopolo công bố một báo cáo thực địa <a class="cite" href="#ref2">[2]</a>. Nhóm của anh đã dành năm tháng xây dựng một sản phẩm production mà không có dòng code nào được viết thủ công. Codebase đạt một triệu dòng qua khoảng 1.500 pull request tự động. Con người không viết code. Họ thiết kế môi trường giúp việc sinh code đáng tin cậy trở nên khả thi. Khẩu hiệu: <b>"Con người cầm lái. Agent xây dựng." (Humans steer. Agents build.)</b></p>
+  <p>Công thức được định hình rõ: Agent = Model + Harness. Martin Fowler công bố một phân tích có hệ thống <a class="cite" href="#ref3">[3]</a>, Ethan Mollick tổ chức lại khung lý thuyết của mình quanh "Mô hình, Ứng dụng và Harness" <a class="cite" href="#ref4">[4]</a>, và thuật ngữ này đi vào bộ từ vựng cốt lõi của kỹ thuật AI.</p>
+
+  <h3 id="a-bang-chung-cho-thay-harness-quan-trong-hon-mo-hinh">A. Bằng chứng cho thấy harness quan trọng hơn mô hình</h3>
+  <div class="tbl-cap">Bảng II — Mức cải thiện chỉ nhờ thay đổi harness</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Nguồn</th><th>Mô hình</th><th>Benchmark</th><th>Trước</th><th>Sau</th><th>Chênh lệch</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Masood <a class="cite" href="#ref6">[6]</a></td><td>Claude Sonnet 4.5</td><td>GAIA</td><td>30,91%</td><td>74,55%</td><td><span class="badge ok">+43,64 điểm</span></td></tr>
+      <tr><td class="lbl">LangChain <a class="cite" href="#ref7">[7]</a></td><td>Cùng mô hình</td><td>Terminal Bench</td><td>Hạng 30</td><td>Hạng 5</td><td><span class="badge ok">+25 bậc</span></td></tr>
+      <tr><td class="lbl">Hashline <a class="cite" href="#ref9">[9]</a></td><td>16 LLM</td><td>Benchmark lập trình</td><td>Mức cơ sở</td><td>Được cải thiện</td><td><span class="badge">Chỉ đổi harness</span></td></tr>
+      <tr><td class="lbl">OpenAI <a class="cite" href="#ref2">[2]</a></td><td>Agent Codex</td><td>Production</td><td>0 dòng</td><td>1 triệu dòng</td><td><span class="badge">Không viết tay</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Giữ nguyên mô hình và chỉ thay harness. Cùng một Claude Sonnet 4.5 dao động từ 30,91% lên 74,55% trên GAIA: chênh lệch 43,64 điểm hoàn toàn do harness <a class="cite" href="#ref6">[6]</a>. Mức này lớn hơn phần lớn các lần nâng cấp mô hình.</p>
+
+  <h3 id="b-harness-ben-trong-va-harness-ben-ngoai">B. Harness bên trong và harness bên ngoài</h3>
+  <p>Các phòng thí nghiệm AI tiên phong xây dựng <b>harness bên trong (inner harness)</b>: các lớp an toàn nền tảng, khả năng gọi công cụ gốc (native tool-calling) và cửa sổ ngữ cảnh được tích hợp sẵn trong mô hình nền. Lợi thế cạnh tranh về kỹ thuật của một nhóm sản phẩm là <b>harness bên ngoài (outer harness)</b>: cấu hình tùy chỉnh, định tuyến theo môi trường, framework kiểm thử và các hướng dẫn theo tình huống do chính nhóm bạn xây dựng quanh mô hình. Cẩm nang này tập trung vào harness bên ngoài <a class="cite" href="#ref5">[5]</a>.</p>
+</section>
+
+<!-- ============ SÁU LỚP ============ -->
+<div class="part">Sáu lớp</div>
+
+<section class="block" id="s3">
+  <h2 id="iii-lop-1-huong-dan-guides"><span class="no">III.</span>Lớp 1: Hướng dẫn (Guides)</h2>
+  <p class="kicker">Điều khiển tiến (feedforward) ngăn chặn lỗi đã biết trước khi thực thi</p>
+  <p>Hướng dẫn là những chỉ dẫn agent đọc trước khi bắt đầu làm việc. Chúng là cơ chế điều khiển tiến: định hình hành vi trước khi thực thi. Martin Fowler và Birgitta Böckeler đã đưa ra hệ phân loại hướng dẫn và cảm biến, nay đã trở thành bộ từ vựng chuẩn cho các thành phần của harness <a class="cite" href="#ref3">[3]</a>.</p>
+
+  <h3 id="a-huong-dan-gom-nhung-gi">A. Hướng dẫn gồm những gì</h3>
+  <p>Các file hướng dẫn chính là <code>AGENTS.md</code>, <code>CLAUDE.md</code> và <code>.cursorrules</code>. Mỗi dòng đại diện cho một lỗi trong quá khứ đã được chuyển thành cơ chế phòng ngừa vĩnh viễn. File <code>AGENTS.md</code> của Hashimoto cho dự án Ghostty đã tích lũy quy tắc từng dòng một, mỗi dòng xử lý một lỗi cụ thể của agent <a class="cite" href="#ref1">[1]</a>.</p>
+  <div class="pre-lbl">Mẫu 1 — File hướng dẫn tối thiểu</div>
+  <div class="pre-wrap"><button class="copy" type="button">Sao chép mẫu</button><pre>PROJECT: [tên dự án]
+LANGUAGE: [ngôn ngữ chính]
+BUILD: [lệnh build chính xác]
+TEST: [lệnh test chính xác]
+LINT: [lệnh lint chính xác]
+RULES:
+- Không bao giờ sửa /config khi chưa hỏi
+- Chạy test sau mỗi lần thay đổi code
+- Dùng [pattern] cho [trường hợp]
+ANTI-PATTERNS:
+- [lỗi cụ thể từng xảy ra, có ghi ngày]
+- [một kiểu lỗi khác đã quan sát được]</pre></div>
+  <p>Hướng dẫn nên chứa các hành động thực thi được và tiêu chí quan sát được, không phải lời lẽ mang tính động viên. Thay "hãy nghiên cứu kỹ lưỡng" bằng danh sách nguồn cụ thể, quy tắc dừng và yêu cầu trích dẫn. Thay "hãy viết code tốt" bằng lệnh linter, lệnh test và các pattern cụ thể.</p>
+
+  <h3 id="b-nguyen-ly-banh-coc-the-ratchet-principle">B. Nguyên lý bánh cóc (The Ratchet Principle)</h3>
+  <p>Phương pháp của Hashimoto tạo ra một cơ chế bánh cóc: mỗi lỗi đều cải thiện hệ thống một cách vĩnh viễn. Vòng lặp sáu bước:</p>
+  <ol class="flow" role="list">
+    <li><span class="n">1</span><b>Agent mắc lỗi.</b></li>
+    <li><span class="n">2</span><b>Xác định loại lỗi,</b> không phải triệu chứng.</li>
+    <li><span class="n">3</span><b>Xác định lớp khắc phục mạnh nhất:</b> hướng dẫn, cảm biến, công cụ hay phân quyền.</li>
+    <li><span class="n">4</span><b>Mã hóa cách khắc phục.</b></li>
+    <li><span class="n">5</span><b>Kiểm chứng</b> rằng nó ngăn lỗi tái diễn.</li>
+    <li><span class="n">6</span><b>Giám sát</b> hiện tượng thoái lui (regression).</li>
+  </ol>
+  <p>Một bản vá prompt sửa được một cuộc hội thoại. Một quy tắc hướng dẫn sửa được mọi lần chạy về sau. Một cảm biến tự động bắt được cả loại lỗi đó. Một ràng buộc môi trường khiến lỗi đó không thể xảy ra về mặt cấu trúc <a class="cite" href="#ref1">[1]</a>.</p>
+
+  <h3 id="c-ve-sinh-huong-dan-guide-hygiene">C. Vệ sinh hướng dẫn (Guide Hygiene)</h3>
+  <p>Hướng dẫn sẽ tích tụ dần. Nếu không được bảo trì, chúng trở nên mâu thuẫn, trùng lặp hoặc lỗi thời. Hãy quản lý phiên bản file hướng dẫn. Rà soát hằng tháng. Loại bỏ các quy tắc mà cảm biến nay đã tự động thực thi. Nhóm quy tắc theo danh mục. Ghi ngày cho từng mục để có thể truy lại thời điểm và lý do thêm vào.</p>
+  <div class="note">Một file hướng dẫn với 200 dòng không ghi ngày không phải là harness. Đó là nợ kỹ thuật.</div>
+  <div class="checklist">
+    <div class="ck-head"><span class="ck-title">Câu hỏi đánh giá chất lượng hướng dẫn</span><span class="ck-meta"><span class="ck-count"></span><button class="ck-reset" type="button">Làm mới</button></span></div>
+    <div class="ck-bar"><i></i></div>
+    <ul>
+      <li><label><input type="checkbox"><span>Agent có thể kiểm chứng từng quy tắc mà không cần phán đoán chủ quan không?</span></label></li>
+      <li><label><input type="checkbox"><span>Mỗi quy tắc có truy được về một lỗi đã quan sát thấy không?</span></label></li>
+      <li><label><input type="checkbox"><span>Có hai quy tắc nào mâu thuẫn nhau không?</span></label></li>
+      <li><label><input type="checkbox"><span>Có quy tắc nào có thể thay bằng linter hoặc test (cảm biến) không?</span></label></li>
+      <li><label><input type="checkbox"><span>Mỗi quy tắc được kiểm chứng lại với hành vi hiện tại lần gần nhất khi nào?</span></label></li>
+    </ul>
+  </div>
+
+  <h3 id="d-huong-dan-nhu-bo-nho-cua-to-chuc">D. Hướng dẫn như bộ nhớ của tổ chức</h3>
+  <p>File hướng dẫn không chỉ dành cho agent. Nó là tri thức đã được mã hóa về cách hệ thống vận hành, những gì từng thất bại, và những gì tuyệt đối không được xảy ra lần nữa. Thành viên mới đọc <code>AGENTS.md</code> và hiểu ngay các ràng buộc. Khi một kỹ sư rời đi, những chỉnh sửa của họ vẫn còn trong file hướng dẫn. Cơ chế bánh cóc lưu giữ tri thức tổ chức, thứ lẽ ra chỉ tồn tại trong đầu một người nào đó.</p>
+  <p>Thực tiễn nội bộ của OpenAI coi file hướng dẫn là hệ thống ghi nhận chính thức (system of record) <a class="cite" href="#ref2">[2]</a>. File này không phải lời gợi ý. Nó là nguồn sự thật chính về cách agent cần hành xử trong dự án. Khi hướng dẫn và cuộc hội thoại mâu thuẫn, hướng dẫn được ưu tiên. Chính sự đảo ngược này, trao cho một file quyền cao hơn một cuộc hội thoại, là điều làm cho harness trở nên bền vững.</p>
+
+  <h3 id="e-cai-gia-cua-viec-khong-co-huong-dan">E. Cái giá của việc không có hướng dẫn</h3>
+  <p>Không có file hướng dẫn, mỗi phiên làm việc mới đều bắt đầu từ con số không. Agent phải tự suy ra hệ thống build, các pattern code, các thao tác bị cấm và cấu trúc dự án chỉ từ codebase. Nó sẽ lặp lại những lỗi đã được sửa tuần trước. Nó sẽ dùng những pattern đã bị cấm tháng trước. Nó sẽ sửa những file lẽ ra chỉ được đọc. Mọi chỉnh sửa đưa ra trong hội thoại đều mất khi phiên kết thúc. File hướng dẫn là thứ giúp các chỉnh sửa trở nên vĩnh viễn.</p>
+</section>
+
+<section class="block" id="s4">
+  <h2 id="iv-lop-2-cam-bien-sensors"><span class="no">IV.</span>Lớp 2: Cảm biến (Sensors)</h2>
+  <p class="kicker">Điều khiển phản hồi (feedback) bắt lỗi sau khi thực thi</p>
+  <p>Cảm biến kiểm chứng đầu ra sau khi thực thi. Chúng là cơ chế điều khiển phản hồi: phát hiện những vấn đề mà hướng dẫn không ngăn được. Sự kết hợp giữa hướng dẫn (điều khiển tiến) và cảm biến (phản hồi) tạo nên vòng lái giúp cải tiến liên tục trở nên khả thi <a class="cite" href="#ref3">[3]</a>.</p>
+  <div class="tbl-cap">Bảng III — Các loại cảm biến và độ tin cậy</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Loại</th><th>Ví dụ</th><th>Tốc độ</th><th>Chi phí</th><th>Tính tất định</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Tính toán (Computational)</td><td>Linter, bộ kiểm tra kiểu (type checker)</td><td><span class="badge ok">Nhanh</span></td><td><span class="badge ok">Miễn phí</span></td><td><span class="badge ok">Tất định</span></td></tr>
+      <tr><td class="lbl">Tính toán (Computational)</td><td>Bộ unit test</td><td><span class="badge ok">Nhanh</span></td><td><span class="badge ok">Miễn phí</span></td><td><span class="badge ok">Tất định</span></td></tr>
+      <tr><td class="lbl">Tính toán (Computational)</td><td>Bộ xác thực schema</td><td><span class="badge ok">Nhanh</span></td><td><span class="badge ok">Miễn phí</span></td><td><span class="badge ok">Tất định</span></td></tr>
+      <tr><td class="lbl">Suy luận (Inferential)</td><td>LLM-as-judge</td><td><span class="badge hl">Chậm</span></td><td><span class="badge hl">Đắt</span></td><td><span class="badge hl">Không tất định</span></td></tr>
+      <tr><td class="lbl">Suy luận (Inferential)</td><td>Review code bằng AI</td><td><span class="badge hl">Chậm</span></td><td><span class="badge hl">Đắt</span></td><td><span class="badge hl">Không tất định</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Cảm biến tính toán chạy trên mọi thay đổi. Cảm biến suy luận bổ sung khả năng đánh giá ngữ nghĩa nhưng tốn kém hơn và cho ra kết luận không tất định.</p>
+  <div class="note"><b>Nguyên tắc thiết kế:</b> ưu tiên cảm biến tính toán trước. Chỉ bổ sung cảm biến suy luận cho những kiểm tra không thể diễn đạt thành quy tắc tất định <a class="cite" href="#ref3">[3]</a>.</div>
+
+  <h3 id="a-mau-tu-kiem-chung-self-verification-pattern">A. Mẫu tự kiểm chứng (Self-Verification Pattern)</h3>
+  <p>Mẫu harness mạnh nhất là cho agent quyền truy cập vào chính các cảm biến của nó. Sau mỗi bước, agent chạy một bộ test đã định nghĩa sẵn và đưa các lỗi quay lại vòng lặp kèm nội dung thông báo lỗi. Đây không phải là mô hình tự đánh giá chất lượng của chính nó. Đây là mô hình thực thi các kiểm tra bên ngoài, mang tính tất định, và hành động dựa trên kết quả.</p>
+  <div class="pre-wrap"><button class="copy" type="button">Sao chép code</button><pre><span class="k">def</span> verified_step(agent, task, sensors):
+  result = agent.execute(task)
+  <span class="k">for</span> sensor <span class="k">in</span> sensors:
+    verdict = sensor.check(result)
+    <span class="k">if not</span> verdict.passed:
+      result = agent.fix(result, verdict)
+      <span class="k">if not</span> sensor.check(result).passed:
+        <span class="k">return</span> escalate(task, verdict)
+  <span class="k">return</span> result</pre></div>
+
+  <h3 id="b-bai-toan-kinh-te-cua-cam-bien">B. Bài toán kinh tế của cảm biến</h3>
+  <p>Một quy tắc linter không tốn chi phí chạy và ngăn chặn vĩnh viễn cả một loại nhận xét review. Một bài test kiểm tra cấu trúc phản hồi API chỉ tốn vài mili giây và ngăn được các tích hợp bị hỏng. Một LLM-as-judge đánh giá "chất lượng code" tốn token và cho ra kết luận không tất định. Hãy đầu tư vào cảm biến tính toán trước. Chúng cộng dồn giá trị nhanh hơn và rẻ hơn.</p>
+
+  <h3 id="c-khi-nao-nen-them-cam-bien-suy-luan">C. Khi nào nên thêm cảm biến suy luận</h3>
+  <p>Chỉ thêm LLM-as-judge khi việc kiểm tra đòi hỏi hiểu biết ngữ nghĩa mà không quy tắc tất định nào nắm bắt được: giọng điệu của một email gửi khách hàng, độ chính xác của một bản tóm tắt pháp lý, chất lượng của một quyết định thiết kế. Khi dùng, hãy coi nó là một tín hiệu tham khảo đắt đỏ, không phải một cổng chặn. Ghi log các kết luận của nó, đo mức độ đồng thuận với đánh giá của con người, và thay thế bằng kiểm tra tất định ngay khi một pattern đủ rõ ràng để mã hóa thành quy tắc.</p>
+
+  <h3 id="d-bai-kiem-tra-do-phu-cam-bien">D. Bài kiểm tra độ phủ cảm biến</h3>
+  <p>Trước khi triển khai bất kỳ quy trình agent nào chạy không giám sát, hãy kiểm chứng:</p>
+  <div class="checklist">
+    <div class="ck-head"><span class="ck-title">Kiểm tra độ phủ cảm biến</span><span class="ck-meta"><span class="ck-count"></span><button class="ck-reset" type="button">Làm mới</button></span></div>
+    <div class="ck-bar"><i></i></div>
+    <ul>
+      <li><label><input type="checkbox"><span>Agent có thể tự kiểm tra đầu ra mà không cần con người xem xét không?</span></label></li>
+      <li><label><input type="checkbox"><span>Mọi đầu ra quan trọng có ít nhất một cảm biến tính toán không?</span></label></li>
+      <li><label><input type="checkbox"><span>Kết quả cảm biến có được ghi log để phân tích xu hướng không?</span></label></li>
+      <li><label><input type="checkbox"><span>Cảm biến có ổn định trong khi hành vi của agent thay đổi không?</span></label></li>
+      <li><label><input type="checkbox"><span>Một lỗi thoái lui âm thầm có thể đến tay người dùng mà không kích hoạt cảm biến nào không?</span></label></li>
+    </ul>
+  </div>
+  <div class="note critical">Nếu bất kỳ câu trả lời nào là không, hãy bổ sung cảm biến còn thiếu trước khi cho phép vận hành không giám sát.</div>
+
+  <h3 id="e-xay-dung-bo-cam-bien-theo-tung-buoc">E. Xây dựng bộ cảm biến theo từng bước</h3>
+  <p>Bắt đầu với những cảm biến đã có sẵn: bộ test, linter và type checker của dự án. Gắn chúng vào vòng lặp thực thi của agent để agent chạy chúng sau mỗi thay đổi. Chỉ khi các cảm biến tính toán này đã bắt lỗi ổn định mới nên cân nhắc thêm cảm biến suy luận. Đường cong chi phí rất quan trọng: một LLM judge tốn mười đô la mỗi lần chạy, trên một tác vụ chạy năm mươi lần mỗi ngày, là năm trăm đô la mỗi ngày. Một linter bắt cùng loại lỗi thì miễn phí.</p>
+</section>
+
+<section class="block" id="s5">
+  <h2 id="v-lop-3-vong-lap-agent-the-agentic-loop"><span class="no">V.</span>Lớp 3: Vòng lặp agent (The Agentic Loop)</h2>
+  <p class="kicker">Lập kế hoạch, thực thi, kiểm chứng, sửa lỗi — với số lần thử lại có giới hạn và cơ chế chuyển cấp</p>
+  <p>Vòng lặp agent là bộ máy thực thi ở trung tâm harness. Nó không phải một lần gọi mô hình đơn lẻ. Nó là một chu trình có giới hạn: lập kế hoạch hành động, thực thi bằng công cụ, kiểm chứng kết quả bằng cảm biến, sửa lỗi, rồi tiến tiếp hoặc chuyển cấp (escalate). Mọi bước đều quan sát được. Mọi lần thử lại đều được đếm.</p>
+  <div class="pre-wrap"><button class="copy" type="button">Sao chép code</button><pre><span class="k">def</span> agentic_loop(task, agent, sensors, budget):
+  plan = agent.plan(task)
+  <span class="k">for</span> step <span class="k">in</span> plan.steps:
+    <span class="k">for</span> attempt <span class="k">in</span> range(budget.max_retries):
+      result = agent.execute(step)
+      verdict = verify(result, sensors)
+      <span class="k">if</span> verdict.passed: <span class="k">break</span>
+      <span class="k">if not</span> verdict.retryable:
+        <span class="k">return</span> escalate(step, verdict)
+    <span class="k">else</span>:
+      <span class="k">return</span> escalate(step, <span class="c">"budget exhausted"</span>)
+  <span class="k">return</span> synthesize(plan.results)</pre></div>
+  <div class="tbl-cap">Bảng IV — Các giới hạn bắt buộc của vòng lặp</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:32%">Giới hạn</th><th>Mục đích</th><th style="width:24%">Mặc định</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Số lần thử lại tối đa mỗi bước</td><td>Ngăn vòng lặp vô hạn</td><td><span class="badge">3 lần</span></td></tr>
+      <tr><td class="lbl">Thời gian thực tối đa</td><td>Ngăn thực thi mất kiểm soát</td><td><span class="badge">30 phút</span></td></tr>
+      <tr><td class="lbl">Ngân sách token tối đa</td><td>Kiểm soát chi phí mô hình</td><td><span class="badge">100K token</span></td></tr>
+      <tr><td class="lbl">Chi phí tài chính tối đa</td><td>Tránh hóa đơn bất ngờ</td><td><span class="badge">$5 mỗi tác vụ</span></td></tr>
+      <tr><td class="lbl">Số lần gọi công cụ tối đa</td><td>Ngăn lạm dụng công cụ</td><td><span class="badge">50 lần gọi</span></td></tr>
+      <tr><td class="lbl">Điều kiện dừng</td><td>Trả về sản phẩm tốt nhất</td><td><span class="badge">Luôn được định nghĩa</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Khi bất kỳ ngân sách nào cạn, vòng lặp trả về sản phẩm tốt nhất hiện có, phần việc đã hoàn thành, các vấn đề chưa giải quyết và lý do dừng.</p>
+  <div class="note critical">Vòng lặp không được che giấu thất bại một phần đằng sau một câu trả lời cuối cùng trôi chảy.</div>
+
+  <h3 id="a-chuyen-cap-khong-phai-la-that-bai">A. Chuyển cấp không phải là thất bại</h3>
+  <p>Một agent biết chuyển cấp đúng lúc có giá trị hơn một agent đưa ra câu trả lời sai đầy tự tin. Gói thông tin chuyển cấp nên bao gồm:</p>
+  <ul>
+    <li>quyết định cần con người đưa ra,</li>
+    <li>phương án được đề xuất,</li>
+    <li>các phương án thay thế đã thử,</li>
+    <li>cái giá của việc chờ đợi, và</li>
+    <li>hành động mặc định an toàn nhất nếu không nhận được phản hồi.</li>
+  </ul>
+
+  <h3 id="b-quy-tac-agent-chay-nen">B. Quy tắc agent chạy nền</h3>
+  <blockquote class="quote">"Tôi luôn cố gắng để lúc nào cũng có một agent đang làm việc gì đó. Nếu tôi đang code, tôi muốn có một agent đang lập kế hoạch. Nếu các agent đang code, tôi muốn mình đang review."<cite>— Hashimoto <a class="cite" href="#ref1">[1]</a></cite></blockquote>
+  <p>Vòng lặp không nên đòi hỏi sự chú ý của con người trong quá trình thực thi bình thường. Con người cung cấp ý định, xem xét kết quả và xử lý các trường hợp chuyển cấp. Mọi thứ nằm giữa những thời điểm đó chính là harness.</p>
+</section>
+
+<section class="block" id="s6">
+  <h2 id="vi-lop-4-bo-nho-va-trang-thai-memory-and-state"><span class="no">VI.</span>Lớp 4: Bộ nhớ và trạng thái (Memory and State)</h2>
+  <p class="kicker">Mô hình quên sạch sau mỗi phiên. Harness thì ghi nhớ</p>
+  <p>Mỗi lần gọi mô hình đều bắt đầu với một cửa sổ ngữ cảnh trống. Harness tái dựng lại trạng thái liên quan. Đây là sự bất đối xứng cơ bản: mô hình không có bộ nhớ bền vững. Harness mang lại tính liên tục thông qua quản lý trạng thái tường minh.</p>
+  <div class="tbl-cap">Bảng V — Các lớp lưu giữ trạng thái</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Lớp</th><th>Lưu giữ</th><th>Tồn tại qua</th><th>Cách triển khai</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Cửa sổ ngữ cảnh</td><td>Lượt hiện tại</td><td><span class="badge neu">Không gì cả</span></td><td>Bộ đệm hội thoại</td></tr>
+      <tr><td class="lbl">Bảng nháp (Scratchpad)</td><td>Tác vụ hiện tại</td><td><span class="badge">Các lần gọi công cụ</span></td><td><code>plan.md</code>, <code>todo.md</code></td></tr>
+      <tr><td class="lbl">Kho sản phẩm (Artifact store)</td><td>Xuyên phiên</td><td><span class="badge">Khởi động lại</span></td><td>Git, hệ thống file, S3</td></tr>
+      <tr><td class="lbl">Nhật ký quyết định</td><td>Xuyên phiên</td><td><span class="badge">Khởi động lại</span></td><td><code>decisions.jsonl</code></td></tr>
+      <tr><td class="lbl">Đồ thị tri thức</td><td>Vĩnh viễn</td><td><span class="badge ok">Mọi thứ</span></td><td>Kho thực thể – quan hệ</td></tr>
+    </tbody>
+  </table></div>
+  <p>Bộ nhớ bền vững đơn giản nhất là hệ thống file. Một file <code>plan.md</code>, một nhật ký <code>decisions.md</code>, một điểm lưu <code>progress.json</code>. Agent đọc các file này khi bắt đầu phiên và cập nhật sau mỗi bước có ý nghĩa. Cách này rẻ hơn và đáng tin cậy hơn cơ sở dữ liệu vector đối với phần lớn quy trình agent.</p>
+
+  <h3 id="a-he-thong-file-lam-bo-nho">A. Hệ thống file làm bộ nhớ</h3>
+  <p>Bộ nhớ bền vững đơn giản nhất là hệ thống file. Một file <code>plan.md</code>, một nhật ký <code>decisions.md</code>, một điểm lưu <code>progress.json</code>. Agent đọc các file này khi bắt đầu phiên và cập nhật sau mỗi bước có ý nghĩa. Cách này rẻ hơn, đơn giản hơn và đáng tin cậy hơn cơ sở dữ liệu vector đối với phần lớn quy trình agent. <b>File chính là bộ nhớ. Sản phẩm đầu ra chính là trạng thái.</b></p>
+  <div class="pre-wrap"><button class="copy" type="button">Sao chép code</button><pre><span class="k">def</span> checkpoint(task, state, artifacts):
+  <span class="k">with</span> open(f<span class="c">"state/{task.id}.json"</span>, <span class="c">"w"</span>) <span class="k">as</span> f:
+    json.dump({
+      <span class="c">"task_id"</span>: task.id,
+      <span class="c">"status"</span>: state.status,
+      <span class="c">"completed_steps"</span>: state.completed,
+      <span class="c">"artifacts"</span>: [a.path <span class="k">for</span> a <span class="k">in</span> artifacts],
+      <span class="c">"last_updated"</span>: datetime.now().isoformat()
+    }, f)</pre></div>
+
+  <h3 id="b-nen-ngu-canh-compaction-cho-agent-chay-dai">B. Nén ngữ cảnh (Compaction) cho agent chạy dài</h3>
+  <p>Khi agent chạy hàng giờ, cửa sổ ngữ cảnh sẽ đầy. Hướng dẫn kỹ thuật của OpenAI mô tả việc nén ngữ cảnh phía máy chủ (server-side compaction) là một thành phần nền tảng quan trọng của harness: tóm tắt ngữ cảnh cũ, giữ lại các hành động và quyết định gần đây, và duy trì tập làm việc trong giới hạn ngân sách ngữ cảnh <a class="cite" href="#ref2">[2]</a>. Bản thân việc nén là một lần gọi mô hình, nhưng quyết định khi nào nén và nén gì thuộc về harness, không thuộc về agent. Trong hệ thống Skill của OpenAI, độ chính xác định tuyến tăng từ 73% lên 85% nhờ bổ sung các ví dụ phản diện (negative example) vào ngữ cảnh đã nén <a class="cite" href="#ref14">[14]</a>.</p>
+
+  <h3 id="c-bo-nho-va-huong-dan">C. Bộ nhớ và hướng dẫn</h3>
+  <p>Bộ nhớ ghi lại những gì đã xảy ra. Hướng dẫn quy định những gì cần xảy ra. Đừng trông chờ agent nhớ một lần chỉnh sửa từ một cuộc hội thoại cũ khi quy tắc đó quan trọng với mọi lần chạy về sau. Hãy nâng các ưu tiên, chính sách và quy trình ổn định thành file hướng dẫn tường minh. Để các thông tin tạm thời, thảo luận riêng cho từng tác vụ và suy luận mang tính khám phá ở lại trong bộ nhớ hoặc bảng nháp của tác vụ.</p>
+
+  <h3 id="d-bai-kiem-tra-kha-nang-phuc-hoi">D. Bài kiểm tra khả năng phục hồi</h3>
+  <p>Đóng phiên agent khi đang ở giữa một tác vụ nhiều bước. Mở lại. Agent cần đọc điểm lưu, xác định bước cuối cùng đã hoàn thành và tiếp tục từ bước kế tiếp mà không lặp lại phần việc đã xong hay yêu cầu con người giải thích lại tác vụ.</p>
+  <div class="note">Nếu agent không làm được điều này, lớp bộ nhớ chưa đủ. Hãy bổ sung một file điểm lưu (checkpoint).</div>
+</section>
+
+<section class="block" id="s7">
+  <h2 id="vii-lop-5-phan-quyen-va-ngan-sach-permissions-and-budgets"><span class="no">VII.</span>Lớp 5: Phân quyền và ngân sách (Permissions and Budgets)</h2>
+  <p class="kicker">Mô hình không tự thực thi an toàn. Harness làm việc đó</p>
+  <p>Mô hình không thể tự giới hạn chính nó. Nó sẽ dùng mọi công cụ nó có quyền truy cập, ghi vào mọi file nó với tới được và gửi mọi thông điệp nó soạn ra được. Phân quyền không phải thuộc tính của mô hình. Đó là thuộc tính của harness. Harness là ranh giới bảo mật chính <a class="cite" href="#ref3">[3]</a>.</p>
+  <div class="pre-lbl">Mẫu 2 — Ngân sách năng lực (Capability Budget)</div>
+  <div class="pre-wrap"><button class="copy" type="button">Sao chép mẫu</button><pre>ALLOW read: src/**, tests/**, docs/**
+ALLOW write: src/**, tests/**
+ALLOW execute: npm test, npm run lint
+ASK before: git push, npm publish, deploy
+DENY: rm -rf, DROP TABLE, send_email
+RATE: tối đa 20 lần ghi mỗi tác vụ
+COST: tối đa $5 mỗi tác vụ
+TIMEOUT: 30 phút mỗi tác vụ</pre></div>
+  <div class="tbl-cap">Bảng VI — Chính sách hành động mặc định</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:32%">Hành động</th><th style="width:22%">Mặc định</th><th>Lý do</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Đọc file mã nguồn</td><td><span class="badge ok">Cho phép</span></td><td>Quan sát, có thể đảo ngược</td></tr>
+      <tr><td class="lbl">Ghi file dự án</td><td><span class="badge ok">Cho phép + ghi log</span></td><td>Khôi phục được qua git</td></tr>
+      <tr><td class="lbl">Chạy test / linter</td><td><span class="badge ok">Cho phép</span></td><td>Không có tác dụng phụ</td></tr>
+      <tr><td class="lbl">Push lên remote</td><td><span class="badge hl">Hỏi trước</span></td><td>Hiển thị ra bên ngoài</td></tr>
+      <tr><td class="lbl">Triển khai lên production</td><td><span class="badge crit">Chỉ con người</span></td><td>Khó đảo ngược</td></tr>
+      <tr><td class="lbl">Gửi thông điệp ra bên ngoài</td><td><span class="badge hl">Hỏi trước</span></td><td>Ảnh hưởng uy tín</td></tr>
+      <tr><td class="lbl">Xóa dữ liệu hoặc file</td><td><span class="badge crit">Chỉ con người</span></td><td>Có thể không đảo ngược được</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="a-prompt-injection-thay-doi-mo-hinh-rui-ro">A. Prompt injection thay đổi mô hình rủi ro</h3>
+  <p>Một agent tự chủ đọc nội dung không đáng tin cậy: email, trang web, tài liệu, issue trong repository, văn bản do người dùng gửi.</p>
+  <div class="note critical">Một chỉ thị độc hại được nhúng trong nội dung không được phép mở rộng quyền của agent, thay đổi chính sách hệ thống, chuyển hướng thông tin bí mật hay kích hoạt hành động ra bên ngoài.</div>
+  <p>Harness phải tách biệt chỉ thị đáng tin cậy (file hướng dẫn, system prompt) khỏi dữ liệu không đáng tin cậy (đầu vào người dùng, tài liệu truy xuất được) trong mọi tác vụ <a class="cite" href="#ref2">[2]</a>, <a class="cite" href="#ref6">[6]</a>.</p>
+
+  <h3 id="b-bon-chieu-ngan-sach">B. Bốn chiều ngân sách</h3>
+  <p>Bốn chiều chi phối mọi hành động của agent.</p>
+  <div class="grid4">
+    <div><div class="gl">Phạm vi (Scope)</div>Những tài khoản, công cụ, file và thao tác nào được phép sử dụng.</div>
+    <div><div class="gl">Tần suất (Rate)</div>Số lần ghi, commit hoặc lời gọi ra bên ngoài tối đa trong mỗi khoảng thời gian.</div>
+    <div><div class="gl">Khả năng đảo ngược (Reversibility)</div>Hành động có thể hoàn tác an toàn hay không; <b>hành động không thể đảo ngược phải được con người phê duyệt.</b></div>
+    <div><div class="gl">Mức hiển thị (Visibility)</div>Ai được thông báo và bằng chứng nào được lưu giữ để kiểm toán.</div>
+  </div>
+  <p>Hãy mã hóa đủ cả bốn chiều trước lần chạy không giám sát đầu tiên.</p>
+  <div class="pre-wrap"><button class="copy" type="button">Sao chép code</button><pre><span class="k">def</span> policy_gate(action, target, task):
+  decision = policy.evaluate(action, target)
+  <span class="k">if</span> decision == DENY:
+    log_denial(action, target, task)
+    <span class="k">return</span> BLOCKED
+  <span class="k">if</span> decision == ASK:
+    <span class="k">return</span> request_human_approval(action, target)
+  <span class="k">if</span> rate_limit.exceeded(action):
+    <span class="k">return</span> trip_wire(action, task)
+  execute(action, target)
+  append_audit_record(action, target, result)
+  <span class="k">return</span> COMPLETED</pre></div>
+
+  <h3 id="c-nguyen-tac-dac-quyen-toi-thieu-least-privilege">C. Nguyên tắc đặc quyền tối thiểu (Least Privilege)</h3>
+  <p>Hãy cấp cho agent môi trường nhỏ nhất đủ để hoàn thành công việc. Nếu agent cần đọc file mã nguồn và chạy test, hãy cấp đúng những quyền đó. Đừng cấp quyền ghi vào file cấu hình, quyền truy cập mạng tới dịch vụ bên ngoài, hay quyền cài đặt package trừ khi tác vụ thực sự đòi hỏi. Mỗi quyền không cần thiết là một bề mặt tấn công cho prompt injection và một vùng ảnh hưởng cho lỗi của agent.</p>
+</section>
+
+<section class="block" id="s8">
+  <h2 id="viii-lop-6-kha-nang-quan-sat-observability"><span class="no">VIII.</span>Lớp 6: Khả năng quan sát (Observability)</h2>
+  <p class="kicker">Theo dõi mọi thứ. Cảnh báo khi có sai lệch. Bắt lỗi thoái lui trước khi người dùng gặp phải</p>
+  <p>Một harness production cần dữ liệu đo lường từ xa (telemetry). Thiếu nó, một agent chạy nhanh hơn có thể trông như thành công trong khi âm thầm bỏ sót những phần việc quan trọng. Dữ liệu telemetry bắt buộc:</p>
+  <div class="tags">
+    <span class="badge">thời điểm bắt đầu/kết thúc</span><span class="badge">hành động công cụ và kết quả</span><span class="badge">phiên bản hướng dẫn và cảm biến đã dùng</span><span class="badge">số lần thử và chi phí</span><span class="badge">sản phẩm đầu ra đã tạo</span><span class="badge">phê duyệt và chuyển cấp</span>
+  </div>
+  <div class="tbl-cap">Bảng VII — Các tác nhân kích hoạt chốt cảnh báo (Trip Wire)</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Tác nhân kích hoạt</th><th>Dấu hiệu của</th><th>Phản ứng</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Số lần ghi ra bên ngoài tăng đột biến</td><td>Trôi lệch phân quyền</td><td><span class="badge crit">Đóng băng thao tác ghi</span></td></tr>
+      <tr><td class="lbl">Cùng một lỗi lặp lại 3 lần</td><td>Thiếu hướng dẫn hoặc cảm biến</td><td><span class="badge hl">Chuyển cấp</span></td></tr>
+      <tr><td class="lbl">Chi phí vượt 2 lần mức trung bình</td><td>Vòng lặp mất kiểm soát</td><td><span class="badge hl">Tạm dừng và kiểm tra</span></td></tr>
+      <tr><td class="lbl">Tỷ lệ đạt của cảm biến giảm</td><td>Chất lượng thoái lui</td><td><span class="badge crit">Khôi phục phiên bản trước</span></td></tr>
+      <tr><td class="lbl">Truy cập tên miền mới</td><td>Phạm vi bị mở rộng ngoài kiểm soát</td><td><span class="badge crit">Chặn và cảnh báo</span></td></tr>
+      <tr><td class="lbl">Thời gian chạy vượt 3 lần</td><td>Agent bị kẹt</td><td><span class="badge hl">Ngắt do hết thời gian</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl-cap">Bảng VIII — Bảng điểm sức khỏe harness</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:26%">Chỉ số</th><th>Định nghĩa</th><th style="width:18%">Xu hướng mong muốn</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Tỷ lệ hoàn thành</td><td>Số lần chạy đã kiểm chứng / số lần chạy đã bắt đầu</td><td><span class="badge ok">↑ Tăng</span></td></tr>
+      <tr><td class="lbl">Tỷ lệ làm lại</td><td>Số lần chạy phải sửa thủ công</td><td><span class="badge">↓ Giảm</span></td></tr>
+      <tr><td class="lbl">Tỷ lệ chuyển cấp</td><td>Số lần cần con người can thiệp mỗi tác vụ</td><td><span class="badge">↓ Giảm</span></td></tr>
+      <tr><td class="lbl">Thời gian phục hồi</td><td>Số phút từ lúc xảy ra lỗi đến trạng thái an toàn</td><td><span class="badge">↓ Giảm</span></td></tr>
+      <tr><td class="lbl">Chi phí mỗi tác vụ</td><td>Token + công cụ trên mỗi kết quả đã kiểm chứng</td><td><span class="badge">↓ Giảm</span></td></tr>
+      <tr><td class="lbl">Tốc độ tăng hướng dẫn</td><td>Số quy tắc mới thêm mỗi tuần</td><td><span class="badge">↘ Giảm dần</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="a-chi-so-thuc-su-quan-trong">A. Chỉ số thực sự quan trọng</h3>
+  <p>Đừng đếm số lần gọi mô hình, số token hay số tin nhắn. <b>Hãy đếm số tác vụ đã hoàn thành mà không cần can thiệp thủ công và vẫn tạo ra bằng chứng chấp nhận được.</b> Hệ thống đang cải thiện khi tỷ lệ hoàn thành tăng trong khi tỷ lệ làm lại, số lần phê duyệt không cần thiết, chi phí mỗi tác vụ hoàn thành và thời gian phục hồi đều giảm. Chỉ số này ngăn một agent trông ấn tượng che giấu một khoản "thuế điều phối" lớn đổ lên con người.</p>
+
+  <h3 id="b-kha-nang-quan-sat-la-ha-tang-go-loi">B. Khả năng quan sát là hạ tầng gỡ lỗi</h3>
+  <p>Khi agent cho ra kết quả sai, câu hỏi đầu tiên là: nó sai ở đâu? Không có log có cấu trúc, muốn trả lời phải phát lại toàn bộ cuộc hội thoại. Có khả năng quan sát, bạn có thể truy chính xác lần gọi công cụ đã trả về dữ liệu bất thường, cảm biến đã báo đạt khi lẽ ra phải báo lỗi, hay bước mà agent đã phớt lờ một quy tắc hướng dẫn. Khả năng quan sát không phải chi phí thừa. Nó là hạ tầng gỡ lỗi.</p>
+
+  <h3 id="c-phan-bo-chi-phi">C. Phân bổ chi phí</h3>
+  <p>Theo dõi chi phí theo tác vụ, không theo ngày. Khoản chi $50 mỗi ngày là vô nghĩa nếu không biết nó đã hoàn thành 100 tác vụ hay 2 tác vụ. Chi phí trên mỗi kết quả đã kiểm chứng là chỉ số cho thấy harness có đang cải thiện hay không. Khi một quy tắc hướng dẫn mới giảm số lần thử lại từ 3 xuống 1, chi phí mỗi tác vụ giảm 60%. Khi một cảm biến mới bắt được những lỗi trước đây phải nhờ con người review, chi phí trên mỗi kết quả đã kiểm chứng còn giảm thêm. Harness tự hoàn vốn khi mức giảm chi phí vượt quá chi phí duy trì nó.</p>
+  <div class="checklist">
+    <div class="ck-head"><span class="ck-title">Câu hỏi rà soát vận hành</span><span class="ck-meta"><span class="ck-count"></span><button class="ck-reset" type="button">Làm mới</button></span></div>
+    <div class="ck-bar"><i></i></div>
+    <ul>
+      <li><label><input type="checkbox"><span>Bạn có xác định được loại tác vụ tốn kém nhất tuần này không?</span></label></li>
+      <li><label><input type="checkbox"><span>Bạn có xác định được cảm biến nào bắt được nhiều lỗi nhất không?</span></label></li>
+      <li><label><input type="checkbox"><span>Bạn có xác định được quy tắc hướng dẫn nào bị vi phạm nhiều nhất không?</span></label></li>
+      <li><label><input type="checkbox"><span>Bạn có truy vết được một tác vụ đã hoàn thành từ đầu đến cuối không?</span></label></li>
+      <li><label><input type="checkbox"><span>Bạn có biết được trong vòng một giờ nếu agent bắt đầu thất bại không?</span></label></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ CẢI TIẾN & XÂY DỰNG ============ -->
+<div class="part">Cải tiến &amp; xây dựng</div>
+
+<section class="block" id="s9">
+  <h2 id="ix-vong-lap-cai-tien"><span class="no">IX.</span>Vòng lặp cải tiến</h2>
+  <p class="kicker">Biến mọi thất bại thành hạ tầng vĩnh viễn</p>
+  <div class="tbl-cap">Bảng IX — Phân loại lỗi</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:26%">Loại lỗi</th><th>Cách sửa yếu (nên tránh)</th><th>Cách sửa mạnh (nên ưu tiên)</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Pattern xấu đã biết</td><td>Nhắc trong prompt</td><td>Quy tắc linter (cảm biến)</td></tr>
+      <tr><td class="lbl">Thiếu ngữ cảnh</td><td>Hội thoại dài hơn</td><td>Thêm mục vào file hướng dẫn</td></tr>
+      <tr><td class="lbl">Dùng sai công cụ</td><td>Sửa trong hội thoại</td><td>Ranh giới phân quyền</td></tr>
+      <tr><td class="lbl">Chất lượng trôi dạt</td><td>Con người review mọi lần chạy</td><td>Bộ test tự động</td></tr>
+      <tr><td class="lbl">Mất trạng thái</td><td>Giải thích lại mọi thứ</td><td>Điểm lưu dạng file</td></tr>
+      <tr><td class="lbl">Hành động không an toàn</td><td>Hy vọng nó không tái diễn</td><td>Ngân sách năng lực + từ chối (deny)</td></tr>
+      <tr><td class="lbl">Vượt chi phí</td><td>Giám sát thủ công</td><td>Ngân sách token + chốt cảnh báo</td></tr>
+    </tbody>
+  </table></div>
+  <blockquote class="quote">"Prompt định hướng hành vi. Môi trường ngăn chặn cả những loại lỗi."<cite>— Lauren Tan, Cursor <a class="cite" href="#ref10">[10]</a></cite></blockquote>
+  <p>Cơ chế bánh cóc tạo ra một vòng tuần hoàn tích cực: mỗi lỗi được sửa ở một lớp mạnh sẽ làm giảm tổng số lỗi trong các lần chạy tiếp theo. Ở giai đoạn đầu vòng đời của harness, số quy tắc hướng dẫn tăng nhanh vì nhiều lỗi phổ biến đang được phát hiện. Khi các loại lỗi thường gặp nhất đã được bao phủ, tốc độ tăng chậm lại. Một harness trưởng thành có thể chỉ thêm khoảng một quy tắc mới mỗi tuần thay vì năm quy tắc mỗi ngày. Tốc độ tăng giảm dần này là tín hiệu rõ ràng nhất cho thấy harness đang hoạt động hiệu quả.</p>
+
+  <h3 id="a-vong-lap-ky-thuat-sau-buoc">A. Vòng lặp kỹ thuật sáu bước</h3>
+  <p>Khi agent thất bại, hãy làm theo vòng lặp sau:</p>
+  <ol class="flow" role="list">
+    <li><span class="n">1</span><b>Tái hiện</b> lỗi với đúng đầu vào ban đầu.</li>
+    <li><span class="n">2</span><b>Phân loại</b> nguyên nhân gốc: thiếu hướng dẫn, thiếu cảm biến, lỗ hổng phân quyền, mất trạng thái hay điểm mù quan sát.</li>
+    <li><span class="n">3</span><b>Xác định</b> lớp mạnh nhất nên đặt cách sửa.</li>
+    <li><span class="n">4</span><b>Triển khai</b> cách sửa tại lớp đó.</li>
+    <li><span class="n">5</span><b>Kiểm chứng</b> cách sửa trên chính trường hợp lỗi ban đầu.</li>
+    <li><span class="n">6</span><b>Chạy bộ test hồi quy</b> để bảo đảm không năng lực hiện có nào bị hỏng.</li>
+  </ol>
+  <div class="note">Không bỏ qua bước nào. Bỏ bước 1 nghĩa là bạn có thể đang sửa một lỗi không có thật. Bỏ bước 6 nghĩa là bạn có thể làm hỏng ba thứ trong khi sửa một thứ.</div>
+
+  <h3 id="b-bien-nhan-xet-review-thanh-rang-buoc">B. Biến nhận xét review thành ràng buộc</h3>
+  <p>Lauren Tan ở Cursor mô tả một pattern hiệu quả: khi người review viết cùng một nhận xét quá ba lần, nhận xét đó nên trở thành một ràng buộc mang tính cấu trúc <a class="cite" href="#ref10">[10]</a>. Tiến trình như sau:</p>
+  <ol class="flow" role="list">
+    <li><span class="n">1</span><b>Lần thứ nhất</b>Thêm một quy tắc hướng dẫn.</li>
+    <li><span class="n">2</span><b>Lần thứ hai</b>Kiểm chứng rằng quy tắc hướng dẫn đang được đọc.</li>
+    <li><span class="n">3</span><b>Lần thứ ba</b>Chuyển nó thành cảm biến chặn agent tạo ra đầu ra vi phạm quy tắc.</li>
+    <li><span class="n">4</span><b>Lần thứ tư</b>Không bao giờ được xảy ra.</li>
+  </ol>
+  <div class="tbl-cap">Bảng X — Thang độ tin cậy của các cơ chế kiểm soát</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Lớp</th><th>Ví dụ</th><th>Độ tin cậy</th><th>Chi phí bổ sung</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Bộ nhớ</td><td>Chỉnh sửa trước đó trong hội thoại</td><td><span class="badge crit">Thấp</span></td><td>Bằng không</td></tr>
+      <tr><td class="lbl">Prompt</td><td>Chỉ dẫn cho tác vụ</td><td><span class="badge hl">Thấp – Trung bình</span></td><td>Vài phút</td></tr>
+      <tr><td class="lbl">Hướng dẫn</td><td>Quy tắc trong <code>AGENTS.md</code></td><td><span class="badge hl">Trung bình</span></td><td>Vài phút</td></tr>
+      <tr><td class="lbl">Cảm biến</td><td>Test tự động</td><td><span class="badge ok">Cao</span></td><td>Vài giờ</td></tr>
+      <tr><td class="lbl">Môi trường</td><td>Phân quyền, schema, CI</td><td><span class="badge ok">Cao nhất</span></td><td>Vài giờ – vài ngày</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="block" id="s10">
+  <h2 id="x-lo-trinh-xay-dung-bay-ngay-de-len-production"><span class="no">X.</span>Lộ trình xây dựng: Bảy ngày để lên production</h2>
+  <p class="kicker">Chỉ thêm lớp mới khi lớp trước đã chứng minh được độ tin cậy</p>
+  <div class="tbl-cap">Bảng XI — Lộ trình xây dựng bảy ngày</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:9%">Ngày</th><th>Xây dựng</th><th>Bài kiểm tra hoàn thành</th></tr></thead>
+    <tbody>
+      <tr><td class="c"><span class="badge">1</span></td><td><code>AGENTS.md</code> với lệnh build, test, lint</td><td>Agent chạy đúng cả 3 lệnh</td></tr>
+      <tr><td class="c"><span class="badge">2</span></td><td>Thêm 3 quy tắc hướng dẫn từ các lỗi đã gặp</td><td>Agent tránh được cả 3 anti-pattern</td></tr>
+      <tr><td class="c"><span class="badge">3</span></td><td>Thêm cảm biến tính toán đầu tiên</td><td>Agent chạy test sau mỗi thay đổi</td></tr>
+      <tr><td class="c"><span class="badge">4</span></td><td>Kết nối vòng lặp agent + ngân sách thử lại</td><td>Agent thử lại, sau đó chuyển cấp</td></tr>
+      <tr><td class="c"><span class="badge">5</span></td><td>Thêm điểm lưu trạng thái dạng file</td><td>Agent tiếp tục được sau khi khởi động lại</td></tr>
+      <tr><td class="c"><span class="badge">6</span></td><td>Thiết lập phân quyền + ngân sách chi phí</td><td>Agent không thể vượt phạm vi</td></tr>
+      <tr><td class="c"><span class="badge">7</span></td><td>Log có cấu trúc + chốt cảnh báo</td><td>Chốt cảnh báo kích hoạt khi mô phỏng đột biến</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="a-ngay-1-2-huong-dan-truoc-tien">A. Ngày 1–2: Hướng dẫn trước tiên</h3>
+  <p>Tạo một file hướng dẫn với nội dung khả dụng tối thiểu: tên dự án, ngôn ngữ, lệnh build/test/lint chính xác, ba quy tắc từ các lỗi đã biết. Chạy agent ba lần. Mọi lỗi phát sinh đều trở thành một quy tắc hướng dẫn mới. Chưa thêm cảm biến.</p>
+
+  <h3 id="b-ngay-3-4-cam-bien-va-vong-lap">B. Ngày 3–4: Cảm biến và vòng lặp</h3>
+  <p>Thêm cảm biến tính toán rẻ nhất: bộ test hiện có. Kết nối vòng lặp agent để agent chạy test sau mỗi thay đổi, thử lại một lần khi thất bại, và chuyển cấp sau hai lần thất bại. Kiểm chứng rằng agent không bao giờ báo thành công khi test chưa đạt.</p>
+
+  <h3 id="c-ngay-5-6-bo-nho-va-phan-quyen">C. Ngày 5–6: Bộ nhớ và phân quyền</h3>
+  <p>Thêm một điểm lưu JSON mà agent ghi sau mỗi bước và đọc khi bắt đầu phiên. Thiết lập ranh giới phân quyền tường minh. Chạy một tác vụ, đóng phiên, mở lại, và kiểm chứng rằng agent tiếp tục mà không lặp lại phần việc đã làm.</p>
+
+  <h3 id="d-ngay-7-kha-nang-quan-sat">D. Ngày 7: Khả năng quan sát</h3>
+  <p>Thêm log có cấu trúc cho mọi lần gọi công cụ và kết quả cảm biến. Tạo một chốt cảnh báo: cảnh báo khi chi phí vượt 2 lần mức trung bình của sáu ngày trước. Mô phỏng một đợt tăng chi phí đột biến và kiểm chứng rằng cảnh báo được kích hoạt. Đến đây, harness đã hoàn chỉnh ở mức khả dụng tối thiểu.</p>
+
+  <h3 id="e-tuan-2-tro-di-mo-hinh-mo-rong">E. Tuần 2 trở đi: Mô hình mở rộng</h3>
+  <p>Sau bảy ngày, harness đã có đủ sáu lớp ở mức khả dụng tối thiểu. Việc mở rộng tuân theo cơ chế bánh cóc: cho agent chạy trên các tác vụ thực tế. Mỗi lỗi xảy ra cho thấy lớp nào cần được tăng cường.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:50%">Nếu…</th><th>Thì…</th></tr></thead>
+    <tbody>
+      <tr><td>agent mắc cùng một lỗi hai lần</td><td>hướng dẫn đang thiếu một quy tắc.</td></tr>
+      <tr><td>agent tạo ra đầu ra sai một cách khó nhận thấy</td><td>đang thiếu một cảm biến.</td></tr>
+      <tr><td>agent vượt quá phạm vi</td><td>một quyền đang được cấp quá rộng.</td></tr>
+      <tr><td>bạn không chẩn đoán được một lỗi</td><td>khả năng quan sát chưa đủ.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Mỗi lần chỉ thay đổi một lớp. Đo lường tác động. Khôi phục lại nếu bất kỳ chỉ số nào trong bảng điểm bị thoái lui.</p>
+  <div class="checklist">
+    <div class="ck-head"><span class="ck-title">Cổng mở rộng — Chỉ mở rộng khi tất cả đều đạt</span><span class="ck-meta"><span class="ck-count"></span><button class="ck-reset" type="button">Làm mới</button></span></div>
+    <div class="ck-bar"><i></i></div>
+    <ul>
+      <li><label><input type="checkbox"><span>Tỷ lệ hoàn thành &gt;= 80% mà không cần sửa thủ công</span></label></li>
+      <li><label><input type="checkbox"><span>Không tác vụ nào vượt ngân sách chi phí</span></label></li>
+      <li><label><input type="checkbox"><span>Agent đã chuyển cấp đúng ít nhất một lần</span></label></li>
+      <li><label><input type="checkbox"><span>Điểm lưu trạng thái đã tồn tại qua ít nhất một lần khởi động lại</span></label></li>
+      <li><label><input type="checkbox"><span>Chốt cảnh báo đã kích hoạt với ít nhất một bất thường mô phỏng</span></label></li>
+      <li><label><input type="checkbox"><span>Ranh giới phân quyền đã chặn ít nhất một hành động</span></label></li>
+    </ul>
+  </div>
+
+  <h3 id="f-khi-nao-nen-cung-hoa-mot-quy-tac">F. Khi nào nên "cứng hóa" một quy tắc</h3>
+  <p>Chuyển một quy tắc hướng dẫn thành cảm biến khi:</p>
+  <ul>
+    <li>cùng một nhận xét review xuất hiện quá ba lần,</li>
+    <li>quy tắc có thể kiểm tra mà không cần diễn giải chủ quan,</li>
+    <li>việc vi phạm gây ra khối lượng làm lại đáng kể hoặc rủi ro cho production, và</li>
+    <li>phép kiểm tra có thể giải thích cách khắc phục vi phạm.</li>
+  </ul>
+  <p>Đây là nguyên tắc của Lauren Tan tại Cursor: những lần con người phải sửa lặp đi lặp lại là tín hiệu để biến "khẩu vị" thành một cổng kiểm soát <a class="cite" href="#ref10">[10]</a>.</p>
+</section>
+
+<section class="block" id="s11">
+  <h2 id="xi-khung-ra-quyet-dinh"><span class="no">XI.</span>Khung ra quyết định</h2>
+  <div class="tbl-cap">Bảng XII — Khung ra quyết định kiến trúc</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:32%">Vấn đề</th><th>Bắt đầu với</th><th>Chưa nên thêm</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Lỗi đã biết lặp lại</td><td>Quy tắc hướng dẫn</td><td><span class="badge neu">LLM-as-judge</span></td></tr>
+      <tr><td class="lbl">Chất lượng đầu ra không đồng đều</td><td>Cảm biến tính toán</td><td><span class="badge neu">Review đa agent</span></td></tr>
+      <tr><td class="lbl">Agent vượt phạm vi</td><td>Ranh giới phân quyền</td><td><span class="badge neu">Quy trình phê duyệt đầy đủ</span></td></tr>
+      <tr><td class="lbl">Mất trạng thái giữa các phiên</td><td>Điểm lưu JSON</td><td><span class="badge neu">Đồ thị tri thức</span></td></tr>
+      <tr><td class="lbl">Chi phí khó dự đoán</td><td>Ngân sách token + chi phí</td><td><span class="badge neu">Định giá động</span></td></tr>
+      <tr><td class="lbl">Lỗi không nhìn thấy được</td><td>Log có cấu trúc</td><td><span class="badge neu">Bộ công cụ quan sát đầy đủ</span></td></tr>
+      <tr><td class="lbl">Agent lặp vô hạn</td><td>Giới hạn thử lại + timeout</td><td><span class="badge neu">Điều phối phức tạp</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Điểm khởi đầu đúng luôn là lớp đơn giản nhất giải quyết được lỗi đã quan sát. Hãy chạy agent, quan sát lỗi, và để harness phát triển từ bằng chứng thực tế.</p>
+  <div class="note">Đừng xây dựng một harness phức tạp trước khi chạy agent.</div>
+</section>
+
+<section class="block" id="s12">
+  <h2 id="xii-checklist-cho-production"><span class="no">XII.</span>Checklist cho production</h2>
+  <div class="checklist">
+    <div class="ck-head"><span class="ck-title">Bảng XIII — Checklist sẵn sàng cho production</span><span class="ck-meta"><span class="ck-count"></span><button class="ck-reset" type="button">Làm mới</button></span></div>
+    <div class="ck-bar"><i></i></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:6%">✓</th><th style="width:6%">#</th><th>Yêu cầu</th><th>Hậu quả nếu thiếu</th></tr></thead>
+      <tbody>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 1"></td><td>1</td><td>File hướng dẫn có lệnh build/test/lint</td><td>Agent phải đoán môi trường</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 2"></td><td>2</td><td>Từ 5 quy tắc hướng dẫn trở lên rút ra từ lỗi thực tế</td><td>Lỗi đã biết lặp lại</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 3"></td><td>3</td><td>Cảm biến tính toán cho mỗi tác vụ</td><td>Lỗi đến tay người dùng</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 4"></td><td>4</td><td>Thử lại có giới hạn + chuyển cấp</td><td>Vòng lặp vô hạn, chi phí mất kiểm soát</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 5"></td><td>5</td><td>Điểm lưu trạng thái vào hệ thống file</td><td>Khởi động lại làm mất tiến độ</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 6"></td><td>6</td><td>Ranh giới phân quyền</td><td>Agent vượt phạm vi</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 7"></td><td>7</td><td>Ngân sách token và chi phí</td><td>Chi tiêu không giới hạn</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 8"></td><td>8</td><td>Log có cấu trúc</td><td>Lỗi không nhìn thấy được</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 9"></td><td>9</td><td>Chốt cảnh báo về chi phí/tỷ lệ lỗi</td><td>Thoái lui không được phát hiện</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 10"></td><td>10</td><td>Tách biệt đầu vào đáng tin cậy/không đáng tin cậy</td><td>Rủi ro prompt injection</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 11"></td><td>11</td><td>Dừng khẩn cấp + bảo toàn trạng thái</td><td>Không thể dừng an toàn</td></tr>
+        <tr><td class="c"><input type="checkbox" aria-label="Đã đáp ứng yêu cầu 12"></td><td>12</td><td>3 lần chạy không giám sát thành công</td><td>Triển khai hệ thống chưa được kiểm thử</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ PHẠM VI & KẾT LUẬN ============ -->
+<div class="part">Phạm vi &amp; kết luận</div>
+
+<section class="block" id="s16">
+  <h2 id="xvi-khi-nao-khong-nen-xay-dung-harness"><span class="no">XVI.</span>Khi nào không nên xây dựng harness</h2>
+  <p class="kicker">Không phải tương tác nào với agent cũng đáng để đầu tư công sức kỹ thuật</p>
+  <p>Một harness xứng đáng với chi phí bỏ ra khi agent chạy cùng một quy trình lặp đi lặp lại, khi lỗi gây hậu quả thực sự, khi agent vận hành không có con người giám sát, hoặc khi nhiều phiên làm việc phải lưu giữ trạng thái. Truy vấn một lượt, động não sáng tạo, hội thoại khám phá và các tác vụ làm một lần không được lợi gì từ hướng dẫn, cảm biến hay điểm lưu.</p>
+  <div class="tbl-cap">Bảng XVI — Bộ lọc quyết định có cần harness hay không</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:30%">Tình huống</th><th style="width:14%">Cần harness?</th><th>Lý do</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Câu hỏi một lần</td><td><span class="badge neu">Không</span></td><td>Không lặp lại, không có hậu quả</td></tr>
+      <tr><td class="lbl">Động não sáng tạo</td><td><span class="badge neu">Không</span></td><td>Đầu ra mang tính khám phá, không kiểm chứng được</td></tr>
+      <tr><td class="lbl">Agent review code hằng ngày</td><td><span class="badge ok">Có</span></td><td>Lặp lại hằng ngày, lỗi có hậu quả</td></tr>
+      <tr><td class="lbl">Agent tổng hợp nghiên cứu</td><td><span class="badge ok">Có</span></td><td>Chạy hằng tuần, phải trích dẫn nguồn</td></tr>
+      <tr><td class="lbl">Phân loại yêu cầu hỗ trợ khách hàng</td><td><span class="badge ok">Có</span></td><td>Hướng ra bên ngoài, phải đáng tin cậy</td></tr>
+      <tr><td class="lbl">Ghi chú cá nhân</td><td><span class="badge neu">Không</span></td><td>Rủi ro thấp, không có tác động bên ngoài</td></tr>
+      <tr><td class="lbl">Agent trong pipeline CI/CD</td><td><span class="badge ok">Có</span></td><td>Chạy trên mọi commit, lỗi làm tắc cả nhóm</td></tr>
+      <tr><td class="lbl">Phân tích dữ liệu khám phá</td><td><span class="badge hl">Tùy trường hợp</span></td><td>Nếu dùng lại thì có. Nếu chỉ một lần thì không</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Phép thử:</b></p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Câu hỏi</th><th style="width:30%">Nếu có, bạn cần…</th></tr></thead>
+    <tbody>
+      <tr><td>Bạn có nhận ra nếu agent âm thầm cho ra kết quả sai không?</td><td>cảm biến</td></tr>
+      <tr><td>Bạn có phải giải thích lại cùng một ngữ cảnh ở phiên sau không?</td><td>bộ nhớ</td></tr>
+      <tr><td>Một sai sót có gây hậu quả ra bên ngoài không?</td><td>phân quyền</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">Nếu không điều nào ở trên áp dụng, bản thân cuộc hội thoại chính là harness.</div>
+</section>
+
+<section class="block" id="s17">
+  <h2 id="xvii-harness-engineering-cho-he-thong-da-agent"><span class="no">XVII.</span>Harness engineering cho hệ thống đa agent</h2>
+  <p class="kicker">Khi một agent là không đủ</p>
+  <p>Harness sáu lớp áp dụng cho từng agent riêng lẻ. Khi nhiều agent cộng tác, harness mở rộng để bao quát cả ranh giới giữa chúng. Mỗi agent cần hướng dẫn, cảm biến và phân quyền riêng. Hệ thống còn cần thêm: cơ chế bàn giao có định kiểu giữa các agent, một mô hình trạng thái dùng chung, một chính sách định tuyến, và một bộ kiểm chứng độc lập mà không agent nào có thể vô hiệu hóa.</p>
+
+  <h3 id="a-ban-giao-co-dinh-kieu-typed-handoffs">A. Bàn giao có định kiểu (Typed Handoffs)</h3>
+  <p>Khi Agent A chuyển công việc cho Agent B, việc bàn giao nên là một giao diện có định kiểu: sản phẩm nào đã sẵn sàng, nằm ở đâu, những gì đã được kiểm chứng và những gì còn chưa giải quyết. Một bản tóm tắt tự do kiểu "xong rồi, trông ổn" không được phép đẩy một quy trình production đi tiếp. Bên nhận phải có thể mở sản phẩm và tự kiểm chứng độc lập. SpaceXAI Playbook ghi nhận pattern này rất chi tiết: mọi lần bàn giao đều bao gồm định danh tác vụ, con trỏ tới sản phẩm, bằng chứng, các giả định và hạn chót <a class="cite" href="#ref11">[11]</a>.</p>
+
+  <h3 id="b-bo-nho-dung-chung-va-ngu-canh-dung-chung">B. Bộ nhớ dùng chung và ngữ cảnh dùng chung</h3>
+  <p>Nhiều agent dùng chung một cuộc hội thoại sẽ gây ô nhiễm ngữ cảnh: suy luận, lỗi và chỉnh sửa của mỗi agent lấp đầy cửa sổ ngữ cảnh của mọi agent khác. Một pattern tốt hơn: các agent dùng chung một mô hình trạng thái có cấu trúc (sổ cái, đồ thị, cơ sở dữ liệu) và chỉ đọc phần trạng thái liên quan đến tác vụ hiện tại. Anthropic Knowledge Graph Cookbook minh họa pattern này: các worker đọc và ghi vào một đồ thị dùng chung trong khi ngữ cảnh của bộ điều phối (orchestrator) vẫn sạch <a class="cite" href="#ref12">[12]</a>.</p>
+
+  <h3 id="c-bo-kiem-chung-phai-doc-lap">C. Bộ kiểm chứng phải độc lập</h3>
+  <p>Agent tạo ra một sản phẩm không nên là bên duy nhất đánh giá chất lượng của nó. Thiên kiến của bên tạo ra là có thật: agent sinh sản phẩm có ngữ cảnh và động cơ làm lệch phán đoán của nó. Hãy dùng cảm biến tất định ở những chỗ có thể và một agent kiểm chứng riêng cho các công việc quan trọng. Bộ kiểm chứng báo cáo lỗi mà không âm thầm viết lại đầu ra. Bộ định tuyến sau đó gửi bằng chứng lỗi về cho bên tạo ra, hoặc chuyển cấp khi ngân sách thử lại đã cạn.</p>
+  <div class="tbl-cap">Bảng XVII — Các phần mở rộng harness cho hệ thống đa agent</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Lớp đa agent</th><th>Tương đương ở agent đơn lẻ</th><th>Giá trị bổ sung</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Bàn giao có định kiểu</td><td>Tự kiểm chứng</td><td>Hợp đồng giữa các agent</td></tr>
+      <tr><td class="lbl">Mô hình trạng thái dùng chung</td><td>Điểm lưu dạng file</td><td>Bộ nhớ xuyên agent</td></tr>
+      <tr><td class="lbl">Chính sách định tuyến</td><td>Vòng lặp agent</td><td>Quy tắc phân công tác vụ</td></tr>
+      <tr><td class="lbl">Bộ kiểm chứng độc lập</td><td>Cảm biến tính toán</td><td>Tách biệt bên tạo ra và bên sử dụng</td></tr>
+      <tr><td class="lbl">Giao thức chuyển cấp</td><td>Phê duyệt của con người</td><td>Chuyển cấp ở cấp độ hệ thống</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="block" id="s18">
+  <h2 id="xviii-ket-luan"><span class="no">XVIII.</span>Kết luận</h2>
+  <p>Mô hình cung cấp trí tuệ. Harness quyết định trí tuệ đó trở thành sản phẩm hay mãi chỉ là bản demo. Bằng chứng là thực nghiệm: chỉ riêng thay đổi harness đã mang lại mức cải thiện hiệu năng lớn ngang với nâng cấp mô hình. Chênh lệch 44 điểm benchmark. Tăng 25 bậc xếp hạng. Một triệu dòng code production không có dòng nào viết thủ công. Mô hình vẫn vậy. Harness là biến số duy nhất.</p>
+  <p>Công thức Agent = Model + Harness là một đặc tả kỹ thuật. Sáu lớp là hạ tầng khả dụng tối thiểu cho bất kỳ agent nào phải hoạt động mà không cần giám sát liên tục.</p>
+  <div class="grid4">
+    <div><div class="gl">Hướng dẫn</div>ngăn chặn lỗi đã biết.</div>
+    <div><div class="gl">Cảm biến</div>bắt lỗi mới.</div>
+    <div><div class="gl">Vòng lặp agent</div>giới hạn quá trình thực thi.</div>
+    <div><div class="gl">Bộ nhớ</div>lưu giữ trạng thái.</div>
+    <div><div class="gl">Phân quyền</div>thực thi an toàn.</div>
+    <div><div class="gl">Khả năng quan sát</div>hỗ trợ gỡ lỗi và cải tiến.</div>
+  </div>
+  <p>Khuyến nghị thực tiễn là cơ chế bánh cóc của Hashimoto: mỗi khi agent mắc lỗi, hãy thiết kế một giải pháp để lỗi đó không bao giờ xảy ra nữa. <b>Đừng vá prompt. Hãy sửa harness.</b> Bắt đầu với một file hướng dẫn. Thêm một cảm biến. Đặt một ranh giới phân quyền. Ghi log một chỉ số. Gắn một chốt cảnh báo. Harness tích lũy dần. Agent cải thiện dần. Kết quả không phải là một mô hình thông minh hơn. Đó là một hệ thống có thể tin cậy, kiểm tra và cải tiến.</p>
+  <p>Ba thời kỳ của kỹ thuật AI, gồm prompt engineering, context engineering và harness engineering, không phải là các lựa chọn thay thế nhau. Chúng là các lớp. Một agent production cần cả ba. Nhưng harness là lớp quyết định hệ thống có được đưa vào vận hành hay không. Một prompt hoàn hảo trong một harness hỏng cho ra kết quả không đáng tin cậy. Một prompt tầm thường trong một harness vững chắc cho ra kết quả nhất quán và có thể cải thiện. Harness chiến thắng.</p>
+  <p>Con đường phía trước là từng bước một: xây một vòng lặp có đo lường, làm cho lỗi có thể đảo ngược, thêm một công cụ cho một loại lỗi, chỉ tách vai trò khi sự chuyên môn hóa mang lại tín hiệu, lưu sản phẩm trước khi lưu hội thoại, và chỉ mở rộng quy mô khi bộ tổng hợp kết quả (reducer) đã được định nghĩa. Mỗi pattern giải quyết một hạn chế cụ thể của giai đoạn trước. Tiến trình này không bắt buộc, nhưng có tính định hướng.</p>
+  <p>Một hệ thống được xây dựng theo harness engineering đáng tin cậy cần làm cho mệnh đề sau đúng: mọi đầu ra quan trọng đều truy được về một quy tắc hướng dẫn đã định hình nó, một cảm biến đã kiểm chứng nó, một ngân sách đã giới hạn nó, một điểm lưu đã bảo toàn nó và một bản log đã ghi lại nó. Khi mệnh đề đó sai, việc thêm nhiều lần gọi mô hình thường chỉ làm hệ thống mờ đục hơn. Khi nó đúng, harness trở thành một cơ chế kỹ thuật có thể kết hợp (composable), thay vì một hành vi mờ đục.</p>
+  <blockquote class="quote">"Những kỹ sư thành công trong năm 2026 không phải là người viết nhiều code nhất. Họ là người xây dựng môi trường tốt nhất để agent viết code trong đó."</blockquote>
+</section>
+
+<!-- ============ SO SÁNH & BẰNG CHỨNG ============ -->
+<div class="part">So sánh &amp; bằng chứng</div>
+
+<section class="block" id="s14a">
+  <h2 id="xiv-harness-va-cac-phuong-an-khac"><span class="no">XIV.</span>Harness và các phương án khác</h2>
+  <p class="kicker">Vì sao harness engineering thay thế prompt engineering và context engineering</p>
+  <p>Sự chuyển dịch từ prompt engineering sang context engineering rồi sang harness engineering không phải là chuyện theo trào lưu. Mỗi chuyên ngành giải quyết một hạn chế mà chuyên ngành trước không thể giải quyết.</p>
+  <div class="tbl-cap">Bảng XIV-B — So sánh ba chuyên ngành</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:22%">Thách thức</th><th>Prompt Eng.</th><th>Context Eng.</th><th>Harness Eng.</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Sai sót về dữ kiện</td><td>Sửa trong prompt</td><td>Truy xuất RAG</td><td><b>Cảm biến kiểm chứng</b></td></tr>
+      <tr><td class="lbl">Quên công việc trước đó</td><td>Tóm tắt trong prompt</td><td>Hệ thống bộ nhớ</td><td><b>Điểm lưu dạng file</b></td></tr>
+      <tr><td class="lbl">Dùng sai công cụ</td><td>Chỉ dẫn trong prompt</td><td>Giới hạn danh sách công cụ</td><td><b>Chính sách phân quyền</b></td></tr>
+      <tr><td class="lbl">Chất lượng không đồng đều</td><td>Thêm ví dụ</td><td>Ví dụ few-shot</td><td><b>Test tự động</b></td></tr>
+      <tr><td class="lbl">Chạy không dừng</td><td>'Hãy ngắn gọn'</td><td>Giới hạn ngữ cảnh</td><td><b>Thử lại + ngân sách chi phí</b></td></tr>
+      <tr><td class="lbl">Lỗi lặp lại</td><td>Thêm lại chỉnh sửa</td><td>Lưu vào bộ nhớ</td><td><b>Quy tắc hướng dẫn (vĩnh viễn)</b></td></tr>
+      <tr><td class="lbl">Sự cố production</td><td>Thêm cảnh báo</td><td>Truy xuất guardrail</td><td><b>Phê duyệt + chốt cảnh báo</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>Quy luật rất rõ ràng: prompt engineering xử lý triệu chứng trong một lượt. Context engineering xử lý khoảng trống thông tin. Harness engineering xử lý các lỗi mang tính cấu trúc mà cả prompt lẫn ngữ cảnh đều không ngăn được. Prompt không thể thực thi phân quyền. Pipeline truy xuất không thể giới hạn số lần thử lại. Hệ thống bộ nhớ không thể kích hoạt chốt cảnh báo. Đó là trách nhiệm của harness.</p>
+
+  <h3 id="a-hieu-ung-cong-don">A. Hiệu ứng cộng dồn</h3>
+  <p>Đặc tính quan trọng nhất của harness engineering là tính cộng dồn. Mỗi quy tắc hướng dẫn thêm hôm nay ngăn chặn một loại lỗi trong mọi lần chạy về sau. Mỗi cảm biến thêm hôm nay bắt được một loại khiếm khuyết trong mọi đầu ra về sau. Mỗi ranh giới phân quyền thêm hôm nay chặn một loại sự cố trong mọi phiên về sau. Chỉnh sửa prompt không cộng dồn. Chúng phải được áp dụng lại trong từng cuộc hội thoại. Cấu hình ngữ cảnh cộng dồn chậm vì chất lượng truy xuất giảm khi kho dữ liệu lớn dần. Cải tiến harness cộng dồn nhanh vì chúng mang tính cấu trúc.</p>
+
+  <h3 id="b-khi-can-ca-ba">B. Khi cần cả ba</h3>
+  <p>Một agent production cần cả ba chuyên ngành cùng phối hợp. Prompt định hình phong cách suy luận và cách agent hiểu tác vụ. Pipeline ngữ cảnh bảo đảm agent có đúng thông tin. Harness bảo đảm các hành động của agent an toàn, được kiểm chứng, có giới hạn, quan sát được và bền vững. Bỏ đi bất kỳ lớp nào cũng làm hệ thống yếu đi. Nhưng nếu buộc phải chọn nơi đầu tư giờ kỹ thuật tiếp theo, harness gần như luôn mang lại mức cải thiện cận biên lớn nhất. Đây là bài học từ dữ liệu benchmark: mô hình và prompt giữ nguyên. Harness là biến số.</p>
+</section>
+
+<section class="block" id="s14b">
+  <h2 id="xiv-han-che-va-nhung-sai-lam-thuong-gap"><span class="no">XIV.</span>Hạn chế và những sai lầm thường gặp</h2>
+  <p class="kicker">Những gì vẫn có thể sai ngay cả khi đã có harness</p>
+
+  <h3 id="a-harness-thiet-ke-qua-muc">A. Harness thiết kế quá mức</h3>
+  <p>Một harness với 500 quy tắc hướng dẫn, 12 cảm biến suy luận, 3 lớp review bằng LLM-as-judge và quy trình phê duyệt 40 bước không phải là một hệ thống production. Nó là một nút thắt cổ chai đội lốt an toàn. Harness nên là hạ tầng tối thiểu giúp agent đáng tin cậy. Mỗi lớp bổ sung đều làm tăng độ trễ, chi phí và gánh nặng bảo trì.</p>
+  <div class="note">Nếu agent dành nhiều thời gian kiểm tra công việc của chính nó hơn là làm việc, harness đang quá nặng.</div>
+
+  <h3 id="b-file-huong-dan-khong-bao-gio-duoc-cat-tia">B. File hướng dẫn không bao giờ được cắt tỉa</h3>
+  <p>File hướng dẫn tích tụ từng dòng một. Nếu không cắt tỉa, chúng trở nên mâu thuẫn, trùng lặp và cuối cùng bị phớt lờ. Một lỗi phổ biến: agent tuân theo Quy tắc 47 ("luôn thêm xử lý lỗi") nhưng vi phạm Quy tắc 183 ("giữ hàm dưới 20 dòng") vì phần xử lý lỗi thêm vào 10 dòng. Các quy tắc được viết cách nhau nhiều tháng bởi những người khác nhau và chưa bao giờ được đối chiếu. Hãy lên lịch rà soát hằng tháng. Loại bỏ các quy tắc mà cảm biến nay đã thực thi. Hợp nhất các quy tắc xử lý cùng một loại lỗi.</p>
+
+  <h3 id="c-cam-bien-kiem-tra-sai-thu">C. Cảm biến kiểm tra sai thứ</h3>
+  <p>Một bộ test đạt 100% ở mọi lần chạy của agent là điều đáng ngờ. Hoặc test quá dễ, hoặc agent đã học được cách tạo ra đầu ra vượt qua test mà không thực sự giải quyết vấn đề. Test đối kháng (adversarial test) rất quan trọng: đầu vào trông có vẻ đúng nhưng chứa vi phạm ẩn, đầu ra vượt qua xác thực schema nhưng chứa dữ liệu sai, code build được và qua được linting nhưng có lỗi logic. Bộ cảm biến phải loại bỏ được công việc kém, không chỉ xác nhận định dạng đẹp.</p>
+
+  <h3 id="d-bo-nho-khong-duoc-don-dep">D. Bộ nhớ không được dọn dẹp</h3>
+  <p>Điểm lưu trạng thái tích tụ dung lượng đĩa và dữ liệu cũ. Một điểm lưu từ ba tuần trước tham chiếu đến những file không còn tồn tại, những quyết định đã bị đảo ngược và những sản phẩm đã bị thay thế. Agent đọc điểm lưu cũ và ra quyết định dựa trên trạng thái lỗi thời. Hãy đặt thời hạn hết hiệu lực cho điểm lưu. Dọn dẹp trạng thái của các tác vụ đã hoàn thành. Chỉ giữ điểm lưu mới nhất cho mỗi tác vụ đang hoạt động.</p>
+
+  <h3 id="e-harness-khong-sua-duoc-muc-tieu-sai">E. Harness không sửa được mục tiêu sai</h3>
+  <p>Một harness được thiết kế hoàn hảo quanh một mục tiêu định nghĩa kém sẽ tạo ra "rác" một cách đáng tin cậy. Nếu tiêu chí nghiệm thu sai, cảm biến sẽ xác nhận đầu ra sai. Nếu quy tắc hướng dẫn mã hóa pattern không đúng, agent sẽ tạo ra kết quả không đúng một cách ổn định. Harness khuếch đại mục tiêu và phương pháp đánh giá mà người xây dựng đã chọn.</p>
+  <div class="note critical">Nếu hệ thống tối ưu sai mục tiêu, harness sẽ làm tăng quy mô của sai lầm.</div>
+  <div class="tbl-cap">Bảng XV — Những sai lầm harness thường gặp</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Sai lầm</th><th>Triệu chứng</th><th>Cách khắc phục</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Quá nhiều quy tắc</td><td>Chậm, mâu thuẫn</td><td>Cắt tỉa hằng tháng</td></tr>
+      <tr><td class="lbl">Không có cảm biến suy luận</td><td>Lỗi tinh vi lọt qua</td><td>Thêm LLM-as-judge</td></tr>
+      <tr><td class="lbl">Không có cảm biến tính toán</td><td>LLM-judge tốn kém</td><td>Thêm linter, test trước</td></tr>
+      <tr><td class="lbl">Điểm lưu cũ</td><td>Trạng thái lỗi thời</td><td>Cho điểm lưu cũ hết hiệu lực</td></tr>
+      <tr><td class="lbl">Không có chốt cảnh báo</td><td>Thoái lui không được phát hiện</td><td>Cảnh báo chi phí + lỗi</td></tr>
+      <tr><td class="lbl">Tiêu chí sai</td><td>Đầu ra sai một cách ổn định</td><td>Rà soát lại tiêu chí</td></tr>
+      <tr><td class="lbl">Phân quyền kiểu "tất cả hoặc không"</td><td>Bị chặn hoặc không bị giới hạn</td><td>Phạm vi phân cấp</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="block" id="s15">
+  <h2 id="xv-bang-chung-thuc-te"><span class="no">XV.</span>Bằng chứng thực tế</h2>
+  <p class="kicker">Năm tình huống thực tế chứng minh công thức</p>
+
+  <h3 id="a-openai-codex-mot-trieu-dong-khong-dong-code-thu-cong">A. OpenAI Codex: Một triệu dòng, không dòng code thủ công</h3>
+  <p>Tháng 2/2026, kỹ sư OpenAI Ryan Lopopolo báo cáo rằng một nhóm nhỏ đã dành năm tháng xây dựng một sản phẩm production chỉ bằng agent Codex <a class="cite" href="#ref2">[2]</a>. Codebase đạt một triệu dòng qua khoảng 1.500 pull request tự động. Không có dòng code nào được viết thủ công. Con người thiết kế môi trường: file hướng dẫn, harness kiểm thử, pipeline review và các cổng triển khai. Khẩu hiệu của nhóm thể hiện cách phân công lao động mới: "Con người cầm lái. Agent xây dựng." Chi tiết then chốt: họ cho biết đã đầu tư vào harness nhiều thời gian hơn so với thời gian lẽ ra phải bỏ ra để tự viết code. <b>Harness chính là sản phẩm.</b></p>
+
+  <h3 id="b-langchain-tu-hang-30-len-hang-5-ma-khong-doi-mo-hinh">B. LangChain: Từ hạng 30 lên hạng 5 mà không đổi mô hình</h3>
+  <p>Tháng 3/2026, nhóm kỹ thuật LangChain đã nâng thứ hạng agent lập trình của họ trên Terminal Bench 2.0 từ vị trí thứ 30 lên vị trí thứ 5 <a class="cite" href="#ref7">[7]</a>. Mô hình không thay đổi. Mức cải thiện hoàn toàn đến từ tối ưu harness: quy tắc hướng dẫn tốt hơn, vòng lặp cảm biến chặt chẽ hơn, khả năng phục hồi lỗi được cải thiện và cấu hình công cụ chính xác hơn.</p>
+  <p>Kết quả này cho thấy harness engineering không phải là cải tiến trên lý thuyết. Nó tạo ra mức cải thiện đo lường được và có tính cạnh tranh trên các benchmark chuẩn hóa.</p>
+
+  <h3 id="c-benchmark-gaia-chenh-lech-44-diem-cung-mot-mo-hinh">C. Benchmark GAIA: Chênh lệch 44 điểm, cùng một mô hình</h3>
+  <p>Tiến sĩ Adnan Masood đã ghi nhận một phép so sánh có hệ thống trên benchmark GAIA với các phiên bản giống hệt nhau của Claude Sonnet 4.5 <a class="cite" href="#ref6">[6]</a>. Với harness tối thiểu, mô hình đạt 30,91%. Với harness cấp production gồm truy cập công cụ có cấu trúc, vòng lặp kiểm chứng và quản lý trạng thái, cùng mô hình đó đạt 74,55%. Mức cải thiện 43,64 điểm hoàn toàn nhờ harness. Con số này lớn hơn khoảng cách hiệu năng giữa phần lớn các thế hệ mô hình liền kề.</p>
+
+  <h3 id="d-hashline-cai-thien-15-mo-hinh-trong-mot-buoi-chieu">D. Hashline: Cải thiện 15 mô hình trong một buổi chiều</h3>
+  <p>Nhà nghiên cứu bảo mật Can.ac đã thực hiện một thí nghiệm có hệ thống trên 16 LLM khác nhau với một benchmark lập trình <a class="cite" href="#ref9">[9]</a>. Chỉ bằng cách thay đổi harness, cụ thể là định dạng công cụ và phương thức chỉnh sửa, điểm số đã cải thiện ở gần như tất cả các mô hình. Thí nghiệm được thực hiện trong một buổi chiều. Không mô hình nào được tinh chỉnh (fine-tune), huấn luyện lại hay thay thế. Thay đổi harness là thay đổi cách công cụ gọi mô hình, không phải những gì mô hình biết.</p>
+
+  <h3 id="e-ghostty-moi-loi-mot-quy-tac">E. Ghostty: Mỗi lỗi một quy tắc</h3>
+  <p>File <code>AGENTS.md</code> của Mitchell Hashimoto cho Ghostty, một trình giả lập terminal, đã tích lũy quy tắc từng dòng một qua nhiều tháng phát triển có agent hỗ trợ <a class="cite" href="#ref1">[1]</a>. Mỗi dòng truy về một lỗi cụ thể của agent. File này vừa là harness vừa là hồ sơ lịch sử. Agent mới đọc file sẽ thừa hưởng nhiều tháng tri thức hiệu chỉnh chỉ trong vài giây. Cơ chế bánh cóc trong thực tế: file lớn lên khi xuất hiện lỗi mới, và tốc độ tăng giảm dần khi các loại lỗi phổ biến nhất đã được bao phủ.</p>
+</section>
+
+<!-- ============ THAM KHẢO ============ -->
+<div class="part">Tham khảo</div>
+
+<section class="block" id="glossary">
+  <h2 id="pl-phu-luc-thuat-ngu"><span class="no">PL.</span>Phụ lục: Thuật ngữ</h2>
+  <div class="tbl-cap">Bảng XIV — Thuật ngữ chính</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:26%">Thuật ngữ</th><th>Định nghĩa vận hành</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Agent</td><td>Model + Harness: LLM kèm công cụ, bộ nhớ và vòng lặp thực thi</td></tr>
+      <tr><td class="lbl">Harness</td><td>Mọi thứ bao quanh mô hình: hướng dẫn, cảm biến, vòng lặp, bộ nhớ, phân quyền, khả năng quan sát</td></tr>
+      <tr><td class="lbl">Hướng dẫn (Guide)</td><td>Cơ chế điều khiển tiến: chỉ dẫn được đọc trước khi thực thi</td></tr>
+      <tr><td class="lbl">Cảm biến (Sensor)</td><td>Cơ chế điều khiển phản hồi: kiểm chứng được chạy sau khi thực thi</td></tr>
+      <tr><td class="lbl">Bánh cóc (Ratchet)</td><td>Mọi lỗi đều trở thành một bản sửa vĩnh viễn trong harness</td></tr>
+      <tr><td class="lbl">Chốt cảnh báo (Trip wire)</td><td>Cảnh báo tự động khi hành vi tổng thể bị trôi lệch</td></tr>
+      <tr><td class="lbl">Ngân sách năng lực (Capability budget)</td><td>Giới hạn về phạm vi, tần suất, khả năng đảo ngược và mức hiển thị</td></tr>
+      <tr><td class="lbl">Chuyển cấp (Escalation)</td><td>Bàn giao có cấu trúc kèm gói thông tin quyết định + bằng chứng</td></tr>
+      <tr><td class="lbl">Harness bên trong (Inner harness)</td><td>Các lớp an toàn được phòng thí nghiệm AI tích hợp vào mô hình nền</td></tr>
+      <tr><td class="lbl">Harness bên ngoài (Outer harness)</td><td>Harness tùy chỉnh do nhóm sản phẩm xây dựng</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="block" id="refs">
+  <h2 id="tl-tai-lieu-tham-khao"><span class="no">TL.</span>Tài liệu tham khảo</h2>
+  <ol class="refs">
+    <li id="ref1"><b>[1]</b><span>M. Hashimoto, "My AI Adoption Journey," mitchellh.com, 05/02/2026.</span></li>
+    <li id="ref2"><b>[2]</b><span>R. Lopopolo, "Harness Engineering: Leveraging Codex in an Agent-First World," OpenAI, 11/02/2026.</span></li>
+    <li id="ref3"><b>[3]</b><span>B. Böckeler, "Harness Engineering for Coding Agent Users," martinfowler.com, tháng 4/2026.</span></li>
+    <li id="ref4"><b>[4]</b><span>E. Mollick, "A Guide to Which AI to Use in the Agentic Era," 2026.</span></li>
+    <li id="ref5"><b>[5]</b><span>V. Trivedy, "The Anatomy of an Agent Harness," LangChain Blog, 10/03/2026.</span></li>
+    <li id="ref6"><b>[6]</b><span>A. Masood, "Agentic Harness Engineering," Google Cloud / Medium, tháng 6/2026.</span></li>
+    <li id="ref7"><b>[7]</b><span>LangChain Eng., "Improving Deep Agents with Harness Engineering," 17/02/2026.</span></li>
+    <li id="ref8"><b>[8]</b><span>Faros AI, "AI Engineering Report 2026: Acceleration Whiplash," tháng 8/2026.</span></li>
+    <li id="ref9"><b>[9]</b><span>Can.ac, "I Improved 15 LLMs at Coding in One Afternoon. Only the Harness Changed," 2026.</span></li>
+    <li id="ref10"><b>[10]</b><span>L. Tan, "How Cursor Turned AI Agents Into Better Engineers," 12/08/2026.</span></li>
+    <li id="ref11"><b>[11]</b><span>Google Cloud, "Harness Eng. for Multi-Agent Systems Using Google ADK 2.0," tháng 7/2026.</span></li>
+    <li id="ref12"><b>[12]</b><span>Anthropic, "Building Effective AI Agents," anthropic.com, tháng 12/2024.</span></li>
+    <li id="ref13"><b>[13]</b><span>A. Osmani, "Agent Harness Engineering," addyosmani.com, tháng 4/2026.</span></li>
+    <li id="ref14"><b>[14]</b><span>OpenAI, "Codex Agent Best Practices," 2026.</span></li>
+    <li id="ref15"><b>[15]</b><span>P. Schmid, "Trajectory-Capture as Competitive Advantage," 2026.</span></li>
+  </ol>
+  <div class="note ed"><b>Phương pháp biên soạn.</b> Tài liệu này là bản tổng hợp thực hành độc lập từ các tài liệu kỹ thuật công khai được trích dẫn ở trên. Hành vi của các sản phẩm có thể thay đổi. Các khuyến nghị, mẫu, mã giả và quy tắc ra quyết định là phần điều chỉnh của tác giả để phục vụ triển khai, không phải đặc tả chính thức của bất kỳ tổ chức nào được nhắc đến. Mọi sơ đồ đều là sơ đồ gốc.</div>
+</section>
+
+</article>
+    </main>
+<aside class="toc" aria-label="Mục lục bài viết">
+  <p class="toc__title">Trong bài này</p>
+  <ul class="toc__list">
+<li><a class="toc__link" href="#tom-tat-tong-quan-kien-truc">— Tóm tắt &amp; Tổng quan kiến trúc</a></li>
+<li><a class="toc__link toc__link--sub" href="#tom-tat">Tóm tắt</a></li>
+<li><a class="toc__link toc__link--sub" href="#tu-khoa-index-terms">Từ khóa (Index Terms)</a></li>
+<li><a class="toc__link" href="#i-van-de-nhung-ban-demo-khong-bao-gio-duoc-dua-vao-van-hanh">I. Vấn đề: Những bản demo không bao giờ được đưa vào vận hành</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-ba-thoi-ky">A. Ba thời kỳ</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-cam-nang-nay-danh-cho-ai">B. Cẩm nang này dành cho ai</a></li>
+<li><a class="toc__link" href="#ii-cong-thuc-agent-model-harness">II. Công thức: Agent = Model + Harness</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-bang-chung-cho-thay-harness-quan-trong-hon-mo-hinh">A. Bằng chứng cho thấy harness quan trọng hơn mô hình</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-harness-ben-trong-va-harness-ben-ngoai">B. Harness bên trong và harness bên ngoài</a></li>
+<li><a class="toc__link" href="#iii-lop-1-huong-dan-guides">III. Lớp 1: Hướng dẫn (Guides)</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-huong-dan-gom-nhung-gi">A. Hướng dẫn gồm những gì</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-nguyen-ly-banh-coc-the-ratchet-principle">B. Nguyên lý bánh cóc (The Ratchet Principle)</a></li>
+<li><a class="toc__link toc__link--sub" href="#c-ve-sinh-huong-dan-guide-hygiene">C. Vệ sinh hướng dẫn (Guide Hygiene)</a></li>
+<li><a class="toc__link toc__link--sub" href="#d-huong-dan-nhu-bo-nho-cua-to-chuc">D. Hướng dẫn như bộ nhớ của tổ chức</a></li>
+<li><a class="toc__link toc__link--sub" href="#e-cai-gia-cua-viec-khong-co-huong-dan">E. Cái giá của việc không có hướng dẫn</a></li>
+<li><a class="toc__link" href="#iv-lop-2-cam-bien-sensors">IV. Lớp 2: Cảm biến (Sensors)</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-mau-tu-kiem-chung-self-verification-pattern">A. Mẫu tự kiểm chứng (Self-Verification Pattern)</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-bai-toan-kinh-te-cua-cam-bien">B. Bài toán kinh tế của cảm biến</a></li>
+<li><a class="toc__link toc__link--sub" href="#c-khi-nao-nen-them-cam-bien-suy-luan">C. Khi nào nên thêm cảm biến suy luận</a></li>
+<li><a class="toc__link toc__link--sub" href="#d-bai-kiem-tra-do-phu-cam-bien">D. Bài kiểm tra độ phủ cảm biến</a></li>
+<li><a class="toc__link toc__link--sub" href="#e-xay-dung-bo-cam-bien-theo-tung-buoc">E. Xây dựng bộ cảm biến theo từng bước</a></li>
+<li><a class="toc__link" href="#v-lop-3-vong-lap-agent-the-agentic-loop">V. Lớp 3: Vòng lặp agent (The Agentic Loop)</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-chuyen-cap-khong-phai-la-that-bai">A. Chuyển cấp không phải là thất bại</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-quy-tac-agent-chay-nen">B. Quy tắc agent chạy nền</a></li>
+<li><a class="toc__link" href="#vi-lop-4-bo-nho-va-trang-thai-memory-and-state">VI. Lớp 4: Bộ nhớ và trạng thái (Memory and State)</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-he-thong-file-lam-bo-nho">A. Hệ thống file làm bộ nhớ</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-nen-ngu-canh-compaction-cho-agent-chay-dai">B. Nén ngữ cảnh (Compaction) cho agent chạy dài</a></li>
+<li><a class="toc__link toc__link--sub" href="#c-bo-nho-va-huong-dan">C. Bộ nhớ và hướng dẫn</a></li>
+<li><a class="toc__link toc__link--sub" href="#d-bai-kiem-tra-kha-nang-phuc-hoi">D. Bài kiểm tra khả năng phục hồi</a></li>
+<li><a class="toc__link" href="#vii-lop-5-phan-quyen-va-ngan-sach-permissions-and-budgets">VII. Lớp 5: Phân quyền và ngân sách (Permissions and Budgets)</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-prompt-injection-thay-doi-mo-hinh-rui-ro">A. Prompt injection thay đổi mô hình rủi ro</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-bon-chieu-ngan-sach">B. Bốn chiều ngân sách</a></li>
+<li><a class="toc__link toc__link--sub" href="#c-nguyen-tac-dac-quyen-toi-thieu-least-privilege">C. Nguyên tắc đặc quyền tối thiểu (Least Privilege)</a></li>
+<li><a class="toc__link" href="#viii-lop-6-kha-nang-quan-sat-observability">VIII. Lớp 6: Khả năng quan sát (Observability)</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-chi-so-thuc-su-quan-trong">A. Chỉ số thực sự quan trọng</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-kha-nang-quan-sat-la-ha-tang-go-loi">B. Khả năng quan sát là hạ tầng gỡ lỗi</a></li>
+<li><a class="toc__link toc__link--sub" href="#c-phan-bo-chi-phi">C. Phân bổ chi phí</a></li>
+<li><a class="toc__link" href="#ix-vong-lap-cai-tien">IX. Vòng lặp cải tiến</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-vong-lap-ky-thuat-sau-buoc">A. Vòng lặp kỹ thuật sáu bước</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-bien-nhan-xet-review-thanh-rang-buoc">B. Biến nhận xét review thành ràng buộc</a></li>
+<li><a class="toc__link" href="#x-lo-trinh-xay-dung-bay-ngay-de-len-production">X. Lộ trình xây dựng: Bảy ngày để lên production</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-ngay-1-2-huong-dan-truoc-tien">A. Ngày 1–2: Hướng dẫn trước tiên</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-ngay-3-4-cam-bien-va-vong-lap">B. Ngày 3–4: Cảm biến và vòng lặp</a></li>
+<li><a class="toc__link toc__link--sub" href="#c-ngay-5-6-bo-nho-va-phan-quyen">C. Ngày 5–6: Bộ nhớ và phân quyền</a></li>
+<li><a class="toc__link toc__link--sub" href="#d-ngay-7-kha-nang-quan-sat">D. Ngày 7: Khả năng quan sát</a></li>
+<li><a class="toc__link toc__link--sub" href="#e-tuan-2-tro-di-mo-hinh-mo-rong">E. Tuần 2 trở đi: Mô hình mở rộng</a></li>
+<li><a class="toc__link toc__link--sub" href="#f-khi-nao-nen-cung-hoa-mot-quy-tac">F. Khi nào nên &quot;cứng hóa&quot; một quy tắc</a></li>
+<li><a class="toc__link" href="#xi-khung-ra-quyet-dinh">XI. Khung ra quyết định</a></li>
+<li><a class="toc__link" href="#xii-checklist-cho-production">XII. Checklist cho production</a></li>
+<li><a class="toc__link" href="#xvi-khi-nao-khong-nen-xay-dung-harness">XVI. Khi nào không nên xây dựng harness</a></li>
+<li><a class="toc__link" href="#xvii-harness-engineering-cho-he-thong-da-agent">XVII. Harness engineering cho hệ thống đa agent</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-ban-giao-co-dinh-kieu-typed-handoffs">A. Bàn giao có định kiểu (Typed Handoffs)</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-bo-nho-dung-chung-va-ngu-canh-dung-chung">B. Bộ nhớ dùng chung và ngữ cảnh dùng chung</a></li>
+<li><a class="toc__link toc__link--sub" href="#c-bo-kiem-chung-phai-doc-lap">C. Bộ kiểm chứng phải độc lập</a></li>
+<li><a class="toc__link" href="#xviii-ket-luan">XVIII. Kết luận</a></li>
+<li><a class="toc__link" href="#xiv-harness-va-cac-phuong-an-khac">XIV. Harness và các phương án khác</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-hieu-ung-cong-don">A. Hiệu ứng cộng dồn</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-khi-can-ca-ba">B. Khi cần cả ba</a></li>
+<li><a class="toc__link" href="#xiv-han-che-va-nhung-sai-lam-thuong-gap">XIV. Hạn chế và những sai lầm thường gặp</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-harness-thiet-ke-qua-muc">A. Harness thiết kế quá mức</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-file-huong-dan-khong-bao-gio-duoc-cat-tia">B. File hướng dẫn không bao giờ được cắt tỉa</a></li>
+<li><a class="toc__link toc__link--sub" href="#c-cam-bien-kiem-tra-sai-thu">C. Cảm biến kiểm tra sai thứ</a></li>
+<li><a class="toc__link toc__link--sub" href="#d-bo-nho-khong-duoc-don-dep">D. Bộ nhớ không được dọn dẹp</a></li>
+<li><a class="toc__link toc__link--sub" href="#e-harness-khong-sua-duoc-muc-tieu-sai">E. Harness không sửa được mục tiêu sai</a></li>
+<li><a class="toc__link" href="#xv-bang-chung-thuc-te">XV. Bằng chứng thực tế</a></li>
+<li><a class="toc__link toc__link--sub" href="#a-openai-codex-mot-trieu-dong-khong-dong-code-thu-cong">A. OpenAI Codex: Một triệu dòng, không dòng code thủ công</a></li>
+<li><a class="toc__link toc__link--sub" href="#b-langchain-tu-hang-30-len-hang-5-ma-khong-doi-mo-hinh">B. LangChain: Từ hạng 30 lên hạng 5 mà không đổi mô hình</a></li>
+<li><a class="toc__link toc__link--sub" href="#c-benchmark-gaia-chenh-lech-44-diem-cung-mot-mo-hinh">C. Benchmark GAIA: Chênh lệch 44 điểm, cùng một mô hình</a></li>
+<li><a class="toc__link toc__link--sub" href="#d-hashline-cai-thien-15-mo-hinh-trong-mot-buoi-chieu">D. Hashline: Cải thiện 15 mô hình trong một buổi chiều</a></li>
+<li><a class="toc__link toc__link--sub" href="#e-ghostty-moi-loi-mot-quy-tac">E. Ghostty: Mỗi lỗi một quy tắc</a></li>
+<li><a class="toc__link" href="#pl-phu-luc-thuat-ngu">PL. Phụ lục: Thuật ngữ</a></li>
+<li><a class="toc__link" href="#tl-tai-lieu-tham-khao">TL. Tài liệu tham khảo</a></li>
+  </ul>
+</aside>
+  </div>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

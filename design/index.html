@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyWiki - Sổ tay kiến thức</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="article.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div class="app">
+
+    <aside class="sidebar" aria-label="Điều hướng">
+      <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true">W</span>MyWiki</a>
+      <button class="sidebar__toggle" type="button" aria-expanded="false">☰ Menu</button>
+      <form class="search" role="search" onsubmit="return false">
+        <span class="search__icon" aria-hidden="true">⌕</span>
+        <input class="search__input" type="search" placeholder="Tìm kiếm trong sổ tay" aria-label="Tìm kiếm">
+      </form>
+      <nav class="nav" aria-label="Chủ đề">
+        <p class="nav__heading">Chủ đề</p>
+        <a class="nav__link" href="index.html" aria-current="page"><span class="nav__icon" aria-hidden="true">🏠</span>Trang chủ</a>
+        <hr class="nav__divider">
+        <a class="nav__link" href="topic.html"><span class="nav__icon" aria-hidden="true">🤖</span>AI Engineering</a>
+        <a class="nav__link" href="topic.html"><span class="nav__icon" aria-hidden="true">🗄️</span>Database</a>
+        <a class="nav__link" href="topic.html"><span class="nav__icon" aria-hidden="true">🧪</span>Testing</a>
+        <a class="nav__link" href="topic.html"><span class="nav__icon" aria-hidden="true">☁️</span>Cloud Native</a>
+        <a class="nav__link" href="topic.html"><span class="nav__icon" aria-hidden="true">🔐</span>Security</a>
+      </nav>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="main__inner">
+        <header class="page-head">
+          <p class="page-head__eyebrow">Sổ tay cá nhân</p>
+          <h1>MyWiki</h1>
+          <p class="page-head__lead">Kho tri thức do tôi sưu tầm, chọn lọc và tổng hợp. Chọn một chủ đề để bắt đầu, hoặc xem các bài mới thêm bên dưới.</p>
+        </header>
+
+        <section aria-labelledby="h-topics">
+          <h2 class="section__title" id="h-topics">Chủ đề</h2>
+          <div class="grid grid--topics">
+            <a class="card card--topic" href="topic.html">
+              <span class="card__icon" aria-hidden="true">🤖</span>
+              <h3 class="card__title">AI Engineering</h3>
+              <p class="card__desc">Công cụ, framework và quy trình làm việc với AI trong phát triển phần mềm.</p>
+              <div class="card__meta"><span class="badge">4 bài viết</span></div>
+            </a>
+            <a class="card card--topic" href="topic.html">
+              <span class="card__icon" aria-hidden="true">🗄️</span>
+              <h3 class="card__title">Database</h3>
+              <p class="card__desc">Thiết kế schema, tối ưu truy vấn, indexing và vận hành cơ sở dữ liệu.</p>
+              <div class="card__meta"><span class="badge">6 bài viết</span></div>
+            </a>
+            <a class="card card--topic" href="topic.html">
+              <span class="card__icon" aria-hidden="true">🧪</span>
+              <h3 class="card__title">Testing</h3>
+              <p class="card__desc">Chiến lược kiểm thử, TDD, test tự động và đảm bảo chất lượng.</p>
+              <div class="card__meta"><span class="badge">3 bài viết</span></div>
+            </a>
+            <a class="card card--topic" href="topic.html">
+              <span class="card__icon" aria-hidden="true">☁️</span>
+              <h3 class="card__title">Cloud Native</h3>
+              <p class="card__desc">Container, Kubernetes, CI/CD và kiến trúc chạy trên đám mây.</p>
+              <div class="card__meta"><span class="badge">5 bài viết</span></div>
+            </a>
+            <a class="card card--topic" href="topic.html">
+              <span class="card__icon" aria-hidden="true">🔐</span>
+              <h3 class="card__title">Security</h3>
+              <p class="card__desc">Bảo mật ứng dụng, quản lý bí mật và các lỗ hổng thường gặp.</p>
+              <div class="card__meta"><span class="badge">2 bài viết</span></div>
+            </a>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="h-latest">
+          <h2 class="section__title" id="h-latest">Bài viết mới nhất</h2>
+          <div class="grid grid--articles">
+            <a class="card card--course" href="course.html">
+              <span class="card__icon" aria-hidden="true">📘</span>
+              <h3 class="card__title">Claude AIO</h3>
+              <p class="card__desc">Giáo trình đầy đủ về Claude Code, từ cài đặt đến quy trình làm việc nâng cao.</p>
+              <div class="card__meta"><span class="badge badge--course">Giáo trình · 8 bài</span><span>AI Engineering</span></div>
+            </a>
+            <a class="card" href="article.html">
+              <span class="card__icon" aria-hidden="true">⚡</span>
+              <h3 class="card__title">Superpowers</h3>
+              <p class="card__desc">Bộ kỹ năng giúp agent làm việc theo quy trình: lập kế hoạch, TDD, review.</p>
+              <div class="card__meta"><span>AI Engineering</span></div>
+            </a>
+            <a class="card" href="article.html">
+              <span class="card__icon" aria-hidden="true">🧭</span>
+              <h3 class="card__title">GSD Framework</h3>
+              <p class="card__desc">Giữ ngữ cảnh ổn định cho dự án dài hơi qua nhiều phiên làm việc.</p>
+              <div class="card__meta"><span>AI Engineering</span></div>
+            </a>
+            <a class="card" href="article.html">
+              <span class="card__icon" aria-hidden="true">🧱</span>
+              <h3 class="card__title">Gstack</h3>
+              <p class="card__desc">Các vai trò review giúp chốt phạm vi, kiến trúc và chất lượng trước khi code.</p>
+              <div class="card__meta"><span>AI Engineering</span></div>
+            </a>
+            <a class="card" href="article.html">
+              <span class="card__icon" aria-hidden="true">🔎</span>
+              <h3 class="card__title">Tối ưu truy vấn PostgreSQL</h3>
+              <p class="card__desc">Đọc EXPLAIN ANALYZE, chọn index phù hợp và tránh các truy vấn N+1.</p>
+              <div class="card__meta"><span>Database</span></div>
+            </a>
+            <a class="card" href="article.html">
+              <span class="card__icon" aria-hidden="true">🔁</span>
+              <h3 class="card__title">TDD trong thực tế</h3>
+              <p class="card__desc">Chu trình RED, GREEN, REFACTOR và cách giữ độ phủ test trên 80%.</p>
+              <div class="card__meta"><span>Testing</span></div>
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

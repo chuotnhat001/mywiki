@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hướng dẫn Claude Code dành cho Startup - MyWiki</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div class="app app--detail">
+<aside class="sidebar" aria-label="Điều hướng">
+  <a class="brand" href="../index.html"><span class="brand__mark" aria-hidden="true">W</span>MyWiki</a>
+  <button class="sidebar__toggle" type="button" aria-expanded="false">☰ Menu</button>
+  <form class="search" role="search" onsubmit="return false">
+    <span class="search__icon" aria-hidden="true">⌕</span>
+    <input class="search__input" type="search" placeholder="Tìm kiếm trong sổ tay" aria-label="Tìm kiếm">
+  </form>
+  <nav class="nav" aria-label="Điều hướng nội dung">
+<a class="nav__up" href="../index.html">⌂ Trang chủ</a>
+<a class="nav__up" href="index.html">← AI Engineering</a>
+<p class="nav__heading">Cùng chủ đề</p>
+<a class="nav__link" href="claude-code-cho-startup.html" aria-current="page"><span class="nav__icon" aria-hidden="true">🚀</span>Claude Code cho Startup</a>
+<a class="nav__link" href="harness-engineering.html"><span class="nav__icon" aria-hidden="true">🧭</span>Harness Engineering</a>
+  </nav>
+</aside>
+    <main class="main" id="main">
+<article class="doc">
+<nav aria-label="Vị trí hiện tại"><ol class="breadcrumb"><li><a href="../index.html">Trang chủ</a></li><li><a href="index.html">AI Engineering</a></li><li aria-current="page">Hướng dẫn Claude Code dành cho Startup</li></ol></nav>
+<h1 class="doc-title">Hướng dẫn Claude Code dành cho Startup</h1>
+<!-- ===================== GIỚI THIỆU ===================== -->
+  <div class="part">Giới thiệu</div>
+  <section class="block" id="s0">
+    <h2 id="0-doanh-nghiep-ai-native-lam-viec-o-tuyen-dau-ai-natives-working-at-the-frontier"><span class="no">0</span>Doanh nghiệp AI-native làm việc ở tuyến đầu<span class="en">AI natives working at the frontier</span></h2>
+    <p>Nếu muốn nhìn trước tương lai của công việc, hãy hỏi các startup xem họ đang vận hành như thế nào ngay hôm nay. Và chúng tôi đã làm đúng như vậy.</p>
+    <p>Chúng tôi đã trao đổi với hơn một chục startup tăng trưởng nhanh về cách họ dùng các công cụ lập trình agentic (agentic coding) để xây dựng sản phẩm và mở rộng quy mô công ty. Những startup này đang thay đổi luật chơi: ai được quyền xây dựng, cái gì bị loại bỏ, và cách tạo ra một bánh đà (flywheel) giữa <em>cách bạn xây dựng</em> và <em>thứ bạn xây dựng</em>.</p>
+    <p>Và họ đang ship sản phẩm như những tổ chức lớn gấp mười lần.</p>
+    <div class="stats">
+      <div class="stat"><b>+30%</b><span>ClickHouse ship nhiều hơn 30% tính năng</span></div>
+      <div class="stat"><b>2–3×</b><span>Omni tăng năng suất kỹ thuật lên 2–3 lần</span></div>
+      <div class="stat"><b>100%</b><span>Clay tự động hóa 100% quy trình phân loại lỗi (bug triage)</span></div>
+      <div class="stat"><b>6.000+</b><span>Artemis Security ship hơn 6.000 PR mỗi tuần</span></div>
+    </div>
+    <p>Trong tài liệu này, chúng ta sẽ đi sâu vào cách triển khai đặc thù của các tổ chức này để tìm hiểu những quy tắc họ tuân theo nhằm ship nhanh và duy trì lợi thế cạnh tranh.</p>
+    <p>Qua đó, chúng ta cũng bắt đầu hình dung câu trả lời cho câu hỏi: một tổ chức sẽ trông như thế nào nếu xây dựng toàn bộ vòng đời phát triển sản phẩm với Claude Code ngay từ nền móng?</p>
+    <div class="note"><span class="tag">Mẹo:</span> Chỉ quan tâm đến các bước thực hành tiếp theo? Chúng tôi đã đặt một <a href="#s6">checklist</a> ở cuối tài liệu, tổng hợp các mẹo kỹ thuật chính trong từng chương.</div>
+    <div class="lbl">Insight từ nhà sáng lập của các công ty</div>
+    <div class="logos">
+      <span class="badge">Artemis Security</span><span class="badge">Cainex</span><span class="badge">Clay</span><span class="badge">ClickHouse</span><span class="badge">Commure</span><span class="badge">Crosby</span><span class="badge">Emergent</span><span class="badge">Harvey</span><span class="badge">Heidi</span><span class="badge">Higgsfield</span><span class="badge">Omni</span><span class="badge">Parahelp</span><span class="badge">Translucent</span><span class="badge">Zingage</span>
+    </div>
+  </section>
+
+  <!-- ===================== QUY TẮC 1 ===================== -->
+  <div class="part">Quy tắc 1 · Ai cũng có thể ship</div>
+  <section class="block" id="s1-1">
+    <h2 id="1-1-ai-cung-co-the-ship-everyone-ships"><span class="no">1.1</span>Ai cũng có thể ship<span class="en">Everyone ships</span></h2>
+    <div class="quote">Lập trình agentic hạ thấp rào cản gia nhập, để người hiểu vấn đề có thể ship phiên bản đầu tiên của giải pháp.</div>
+    <p>Lập trình agentic hạ thấp rào cản để nhân viên không chuyên kỹ thuật có thể xây dựng sản phẩm. Với Claude Code, bạn có thể tạo ra tính năng hoạt động được mà không cần thông thạo một ngôn ngữ lập trình hay biết cách dùng IDE.</p>
+    <div class="say"><blockquote><p>“Không chỉ các kỹ sư ship nhiều hơn hẳn, mà cả những người không chuyên kỹ thuật (như tôi) cũng bất ngờ tự ship các thay đổi giao diện (UI) và những cải tiến sản phẩm khác.”</p></blockquote>
+      <div class="who"><b><a href="https://www.linkedin.com/in/mads-lunau-liechti/">Mads Lunau Liechti</a></b> · Đồng sáng lập <a href="https://www.parahelp.com/">Parahelp</a></div></div>
+    <p>Với các nhà sáng lập startup, điều này có những lợi thế hiển nhiên. Thứ nhất, họ không có quy mô nhân sự như các đối thủ lớn hơn, nên đây là lúc “mọi người cùng xắn tay áo” (all hands on deck). Nhưng thứ các nhà sáng lập tìm kiếm không chỉ là năng lực thuần túy — những thành viên không chuyên kỹ thuật này còn mang theo chuyên môn nghiệp vụ (domain expertise).</p>
+    <div class="say"><blockquote><p>“Claude Code đã thay đổi ý nghĩa của việc làm luật sư tại Crosby. Các luật sư có những insight sản phẩm tốt nhất, vì chính họ là người dùng. Thật tuyệt khi được chứng kiến họ ‘trổ tài’.”</p></blockquote>
+      <div class="who"><b><a href="https://www.linkedin.com/in/crosbyryan/">Ryan Daniels</a></b> · Đồng sáng lập kiêm CEO <a href="https://crosby.ai/">Crosby</a></div></div>
+    <p>Chúng tôi cũng nghe điều tương tự từ Dr. Thomas Kelly:</p>
+    <div class="say"><blockquote><p>“Với chúng tôi, Claude Code đã giải quyết vấn đề ‘tam sao thất bản’ (broken telephone). Trước đây, một ý tưởng mới đi qua đội ngũ theo cách: người có ý tưởng nói với PM, PM nói với designer, designer lại nói với kỹ sư… và chắc chắn cốt lõi của ý tưởng sẽ thất lạc trong chuỗi đó.</p>
+      <p>Đến khi ship, sản phẩm thường không còn giống điều người đó hình dung. Và mất hàng tuần. Claude Code rút gọn chuỗi đó. Người thực sự hiểu vấn đề có thể tự ship một PR, chỉ kéo designer và kỹ sư vào những phần cần đến chuyên môn của họ.”</p></blockquote>
+      <div class="who"><b><a href="https://www.linkedin.com/in/tomkeykong/">Dr. Thomas Kelly</a></b> · Đồng sáng lập kiêm CEO <a href="https://www.heidihealth.com/">Heidi</a></div></div>
+    <p>Nói “ai cũng ship” nghe rất hay trên một bài đăng LinkedIn, nhưng thực tế vận hành ra sao? Đội marketing có đang duyệt pull request? Đội pháp chế có đang loay hoay với việc bisect các bài test chập chờn (flaky test)?</p>
+    <p>Câu trả lời chúng tôi nhận được là <b>vẫn có sự phân công lao động</b>. Người làm marketing vẫn tập trung vào marketing, lập trình viên vẫn tập trung phát triển. Nhưng bước đầu tiên tối quan trọng — đưa ý tưởng thành prototype chạy được, đi từ 0 đến 1 — giờ đã mở ra cho tất cả mọi người.</p>
+    <p>Chúng tôi cũng thấy những startup hiệu quả nhất tạo ra cơ chế để những đóng góp này trở thành hệ thống, thay vì phó mặc cho may rủi hay tham vọng cá nhân.</p>
+  </section>
+
+  <section class="block" id="s1-2">
+    <h2 id="1-2-tao-ket-noi-create-connections"><span class="no">1.2</span>Tạo kết nối<span class="en">Create connections</span></h2>
+    <p>Đặt kỳ vọng để nhân viên dùng AI là một chuyện; trao cho họ quyền truy cập Claude Code và các công cụ cần thiết lại là chuyện khác.</p>
+    <div class="say"><blockquote><p>“Chúng tôi thực ra không né tránh [việc nhân viên không chuyên kỹ thuật đóng góp], mà đang chủ động tiến về phía đó. Quan điểm của chúng tôi là mọi vai trò đều đang trở thành một vai trò kỹ thuật, vì bạn có thể xây phần mềm cho nó… nên chúng tôi tuyển những người thích mày mò, những người hứng thú với việc xây dựng.”</p></blockquote>
+      <div class="who"><b><a href="https://www.linkedin.com/in/kareemamin/">Kareem Amin</a></b> · Đồng sáng lập kiêm CEO <a href="https://www.clay.com/">Clay</a></div></div>
+    <p>Tại Crosby, đội ngũ không đưa luật sư đến với Claude Code, mà <b>đưa Claude Code đến với luật sư</b>, bằng cách kết nối nó với các công cụ và hệ điều hành mà họ quen thuộc và làm việc hằng ngày.</p>
+    <div class="note">
+      <p><span class="tag">Mẹo:</span> Claude không thể hiểu những gì nó không nhìn thấy. Một trong những cách hiệu quả nhất để mở rộng giá trị của Claude là kết nối nó với các nguồn dữ liệu chuẩn (source of truth) và những công cụ đội ngũ dùng hằng ngày.</p>
+      <p><a href="https://code.claude.com/docs/en/mcp">MCP</a> là một tiêu chuẩn mã nguồn mở cho việc tích hợp AI với công cụ, giúp Claude Code truy cập công cụ, cơ sở dữ liệu và API của bạn. Hãy cân nhắc thêm các kết nối này bất cứ khi nào đội ngũ thấy mình phải sao chép – dán thông tin từ một công cụ vào Claude.</p>
+      <p>Kết nối qua CLI có thể tiết kiệm token hơn khi đã có sẵn một công cụ dòng lệnh trưởng thành (<code>gh</code>, <code>kubectl</code>, <code>bq</code>, <code>psql</code>) và bạn muốn Claude làm việc trên cùng nguồn dữ liệu thực mà các kỹ sư của bạn dùng.</p>
+    </div>
+    <p class="cap">Hình minh họa trong bản gốc: Thư mục MCP Connector (MCP Connector Directory) trong Claude Code desktop.</p>
+  </section>
+
+  <section class="block" id="s1-3">
+    <h2 id="1-3-trinh-dien-prototype-tai-buoi-standup-standup-showcases"><span class="no">1.3</span>Trình diễn prototype tại buổi standup<span class="en">Standup showcases</span></h2>
+    <p>Đến một lúc nào đó, ý tưởng cần có cơ hội được ưu tiên để nguồn lực của tổ chức giúp đưa chúng ra thị trường. Con đường đó rõ ràng với product manager — đó vốn là công việc của họ — nhưng không rõ ràng bằng với nhân viên không chuyên kỹ thuật.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:18%">Công ty</th><th>Cơ chế</th></tr></thead>
+      <tbody>
+        <tr><td><b>Clay</b></td><td>Tổ chức các buổi review hằng quý, nơi các prototype được xem xét và có thể được đưa vào lộ trình (roadmap) chính thức. Đây là cách một thành viên đội go-to-market tại Clay đã xây dựng một agent tự động truy cập website của bạn, điền các form thu thập khách hàng tiềm năng (lead-capture form), đo thời gian phản hồi, chấm điểm trải nghiệm và tạo báo cáo hiệu suất.</td></tr>
+        <tr><td><b>Omni</b></td><td>Có một kênh Slack riêng cho các prototype do Claude tạo ra, với đóng góp từ tất cả mọi người, kể cả nhân sự kỹ thuật cấp cao. Omni cũng thực hành mặt đối ứng của “ai cũng ship”, đó là <b>“ai cũng nói chuyện với khách hàng”</b>.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Như <a href="https://www.linkedin.com/in/merrickchristopher/">Chris Merrick</a>, đồng sáng lập kiêm CTO của <a href="https://omni.co/">Omni</a>, chia sẻ với chúng tôi: dù kỹ sư vốn không tự nhiên hướng đến các cuộc gọi với khách hàng, Omni vẫn chủ động đưa họ ra tiếp xúc khách hàng vì điều đó giúp khép vòng phản hồi nhanh hơn.</p>
+  </section>
+
+  <section class="block" id="s1-4">
+    <h2 id="1-4-chia-se-skill-share-skills"><span class="no">1.4</span>Chia sẻ skill<span class="en">Share skills</span></h2>
+    <p>Ranh giới giữa “ai cũng ship” và “chắp vá rời rạc” đôi khi rất mong manh. Prototype tính năng, dù đến từ ai, vẫn cần được tích hợp vào một sản phẩm mang cảm giác thống nhất. Đây là lúc <b>skill</b> — các file hướng dẫn tái sử dụng được, mã hóa tiêu chuẩn và ngữ cảnh của đội ngũ — có thể giúp đảm bảo việc phát triển luôn nhất quán, ngay cả khi quy trình ngày càng được dân chủ hóa.</p>
+    <div class="say"><blockquote><p>“Bất kỳ ai trong đội cũng có thể soạn thảo thành phần sản phẩm, tài liệu marketing hay nội dung slide từ Claude Code, dùng design system của chúng tôi làm tham chiếu. AI tác động đến sản phẩm phải vượt qua một chuẩn mực cao hơn nhiều, và Claude Code giúp chúng tôi đạt chuẩn đó với độ chính xác cao hơn.”</p></blockquote>
+      <div class="who"><b>Dr. Thomas Kelly</b> · Heidi</div></div>
+    <p>Skill cũng có thể giúp lập trình viên mới và nhân viên không chuyên kỹ thuật nhanh chóng hội nhập và bắt nhịp công việc. <a href="https://www.linkedin.com/in/mukund-jha-a1596413/">Mukund Jha</a>, đồng sáng lập kiêm CEO <a href="https://emergent.sh/">Emergent</a>, mô tả thực hành tốt nhất này như sau:</p>
+    <div class="say"><blockquote><p>“…chúng tôi cũng có một repo GitHub chứa các skill Claude Code, đóng vai trò như kho tri thức chung để nhanh chóng khởi tạo một phiên Claude Code với các thông tin đã biết về Emergent như vị trí cơ sở dữ liệu [và kho dữ liệu], một phần [thông tin] schema, bối cảnh tổng thể của công ty…. Thay vì cố gắng làm cho hoàn hảo, việc chấp nhận các file ngữ cảnh hơi lỗi thời là ổn, miễn là agent có thể nhanh chóng xác minh và tự điều chỉnh.”</p></blockquote>
+      <div class="who"><b>Mukund Jha</b> · Emergent</div></div>
+    <div class="say"><blockquote><p>“Các kỹ sư của chúng tôi dùng Claude Code để dựng một marketplace nội bộ gồm các agent chuyên biệt, được tổ chức theo vai trò, để kỹ thuật, triển khai (delivery) và bán hàng đều có công cụ được xây theo đúng cách họ thực sự làm việc.”</p></blockquote>
+      <div class="who"><b><a href="https://www.linkedin.com/in/jack-o-hara-/">Jack O’Hara</a></b> · Nhà sáng lập kiêm CEO <a href="https://www.translucent.co/">Translucent</a></div></div>
+    <div class="note">
+      <p><span class="tag">Mẹo:</span> Skill có thể được <a href="https://code.claude.com/docs/en/plugin-marketplaces">chia sẻ trong toàn công ty thông qua một thư mục (directory)</a>, để thực hành tốt nhất của một nhân viên được chuyển giao tức thì cho người khác.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th style="width:26%">Công cụ</th><th>Dùng khi nào</th></tr></thead>
+        <tbody>
+          <tr><td><code>CLAUDE.md</code> trong từng thư mục con</td><td>Quy ước lập trình riêng của thư mục con đó, áp dụng mọi lúc.</td></tr>
+          <tr><td>Skill</td><td>Quy trình thao tác theo nhu cầu (on-demand procedural workflow).</td></tr>
+        </tbody>
+      </table></div>
+      <p>Tìm hiểu thêm: <a href="https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more">Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents</a>.</p>
+    </div>
+    <p><code>/init</code> là một skill phổ biến, tạo file <code>CLAUDE.md</code> để Claude nắm được các lệnh build, quy ước và cấu trúc dự án của bạn.</p>
+    <div class="mock" aria-label="Ví dụ kết quả của skill /init">
+      <div class="mhead">Skill /init <span>· Claude</span></div>
+      <p><code>/init</code> đã chạy trên bộ kit. Nó tìm thấy một <code>CLAUDE.md</code> có sẵn, nên theo đúng quy tắc của mình, nó đã phân tích và <b>đề xuất bổ sung thay vì viết lại</b>. Đây là kết quả.</p>
+      <p><b>Đánh giá</b><br><code>CLAUDE.md</code> hiện có tốt một cách khác thường ở khía cạnh mà hầu hết các file bỏ sót — toàn bộ là nguyên tắc đúc kết từ kinh nghiệm thực tế (tám quy tắc thường trực, bảng artifact, hướng dẫn về cấp độ mô hình), không điều nào có thể suy ra từ việc đọc cây thư mục. <code>/init</code> sẽ không đụng đến bất kỳ phần nào trong đó.</p>
+      <p>Khoảng trống nằm ở <em>nửa còn lại</em> của những gì <code>/init</code> tìm kiếm: <b>không có lệnh nào</b>. Repo này có năm script có thể chạy và một hợp đồng kiểm thử dựa trên fixture thực sự, và một phiên làm việc mở ra ở đây phải tự suy ngược toàn bộ từ docstring của các script.</p>
+    </div>
+    <p class="cap">Ví dụ kết quả khi chạy skill <code>/init</code> (minh họa trong bản gốc).</p>
+  </section>
+
+  <!-- ===================== QUY TẮC 2 ===================== -->
+  <div class="part">Quy tắc 2 · Tự động hóa việc tẻ nhạt</div>
+  <section class="block" id="s2-1">
+    <h2 id="2-1-tu-dong-hoa-viec-te-nhat-automate-the-tedium"><span class="no">2.1</span>Tự động hóa việc tẻ nhạt<span class="en">Automate the tedium</span></h2>
+    <div class="quote">Agent đảm nhận 80% phần việc mang tính cơ học trong vòng đời phát triển, để kỹ sư dành thời gian cho những trường hợp thực sự cần đến khả năng phán đoán.</div>
+    <p>Kể từ buổi bình minh của cách mạng công nghiệp, mọi công ty đều tìm cách nâng cao hiệu quả nhờ công nghệ, nhưng những startup này tạo khác biệt nhờ <b>tốc độ và chiều sâu áp dụng</b>.</p>
+    <p>Các nhà sáng lập này tin rằng AI là thành phần thiết yếu trong sứ mệnh của họ. Nhiều người nói thẳng rằng agent đảm nhận 80% phần việc cơ học để kỹ sư dành thời gian cho những trường hợp thực sự cần phán đoán.</p>
+    <div class="say"><blockquote><p>“Ai cũng đang chạy đua xây dựng sản phẩm AI. Nhưng rất ít người xây dựng lại cách công ty mình thực sự vận hành. Điều thứ hai mới là đòn bẩy lớn hơn. Artemis Security vận hành như một công ty AI-native, chứ không phải một công ty tình cờ có dùng AI. Điều này giúp tốc độ của chúng tôi tăng vọt và cho phép chúng tôi giúp khách hàng chặn đứng các cuộc tấn công ở tốc độ của máy.”</p></blockquote>
+      <div class="who"><b><a href="https://www.linkedin.com/in/shachar-hirshberg/">Shachar Hirshberg</a></b> · Đồng sáng lập kiêm CEO <a href="https://artemissecurity.com/">Artemis Security</a></div></div>
+    <p>Cụ thể, chúng tôi thấy AI được tích hợp chặt chẽ hơn vào các giai đoạn trong vòng đời phát triển phần mềm (SDLC) của họ so với các công ty khác, cùng nhiều agent được xây dựng chuyên biệt để xử lý trọn vẹn (end-to-end) các tác vụ lặp lại. Hãy cùng xem một vài ví dụ cho cả hai.</p>
+  </section>
+
+  <section class="block" id="s2-2">
+    <h2 id="2-2-vong-doi-phat-trien-phan-mem-thuan-ai-ai-native-sdlcs"><span class="no">2.2</span>Vòng đời phát triển phần mềm thuần AI<span class="en">AI-native SDLCs</span></h2>
+    <p>Nhiều startup được đề cập đã triển khai các cách thức giúp đội ngũ nhanh chóng hội nhập vào quy trình lập trình agentic của họ.</p>
+    <p>Ví dụ, tại Emergent, Mukund cho biết: <em>“ngay ngày đầu tiên, nhân viên mới tự thiết lập toàn bộ môi trường phát triển chỉ bằng cách trỏ Claude đến đúng file markdown. Nếu Claude gặp bất cứ thứ gì bị hỏng hoặc lỗi thời trong quá trình onboarding, nó sẽ cập nhật file đó.”</em></p>
+    <p>Những kỹ sư này cần được onboard nhanh vì các đội ngũ này ship rất nhanh.</p>
+    <div class="say"><blockquote><p>“Các kỹ sư ở đây đang điều phối cả đội agent, ship bản sửa cho các sự cố dữ liệu production ngay trong ngày phát hiện, và chạy song song nhiều PR cùng lúc. Một kỹ sư đã triển khai một sáng kiến gồm khoảng 13 ticket với các subagent Claude chạy song song, mỗi subagent phụ trách một ticket và PR tương ứng.”</p></blockquote>
+      <div class="who"><b><a href="https://www.linkedin.com/in/tanaytandon/">Tanay Tandon</a></b> · CEO kiêm nhà sáng lập <a href="https://www.commure.com/">Commure</a></div></div>
+    <h3 id="review-code-bang-agent">Review code bằng agent</h3>
+    <p>Tại các tổ chức này, Claude Code không chỉ giúp viết code mà còn review code.</p>
+    <div class="say"><blockquote><p>“Chúng tôi chạy review code tự động dựa trên các khung kỹ thuật và tuân thủ (compliance) đã được thẩm định, gắn cờ các vấn đề nghiêm trọng và chuyển các đề xuất thay đổi đến đúng người review trước khi bất cứ thứ gì được ship.”</p></blockquote>
+      <div class="who"><b>Dr. Thomas Kelly</b> · Heidi</div></div>
+    <div class="note"><p><span class="tag">Mẹo:</span> <a href="https://code.claude.com/docs/en/code-review">Code Review</a> (bản xem trước nghiên cứu – research preview) là một dịch vụ đa agent được quản lý trong Claude Code. Nó chạy một lượt review tự động cho các PR trong những repo bạn bật tính năng. Bạn có thể tự sửa phát hiện (finding) rồi push, hoặc khép vòng bằng cách bình luận <code>@Claude</code> vào phát hiện đó (nếu đã thiết lập và cấu hình GitHub Actions).</p></div>
+    <div class="lbl">Code Review gắn mức độ nghiêm trọng cho từng phát hiện</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:12%">Đánh dấu</th><th style="width:24%">Mức độ</th><th>Ý nghĩa</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dot" style="background:#D32F2F"></span></td><td><span class="badge crit">Important</span> Quan trọng</td><td>Lỗi cần được sửa trước khi merge</td></tr>
+        <tr><td><span class="dot" style="background:#FBC02D"></span></td><td><span class="badge hl">Nit</span> Chi tiết nhỏ</td><td>Vấn đề nhỏ, đáng sửa nhưng không chặn merge</td></tr>
+        <tr><td><span class="dot" style="background:#8E44AD"></span></td><td><span class="badge">Pre-existing</span> Có sẵn từ trước</td><td>Lỗi tồn tại trong codebase nhưng không do PR này gây ra</td></tr>
+      </tbody>
+    </table></div>
+    <h3 id="agent-tuy-chinh-va-vong-lap">Agent tùy chỉnh và vòng lặp</h3>
+    <p>Một số tổ chức cũng xây dựng agent tùy chỉnh cho review code, kiểm thử và CI. Các startup này đặc biệt chú trọng <a href="https://claude.com/blog/getting-started-with-loops">xây dựng vòng lặp (loop)</a> thay vì chỉ triển khai code.</p>
+    <div class="say"><blockquote><p>“Agent yêu thích của tôi là ‘Translucent code reviewer’ — nó tỏa ra khắp một thay đổi, review từ nhiều góc độ và tổng hợp kết quả theo cách một kỹ sư senior của chúng tôi sẽ làm, nhưng nhanh hơn bất kỳ ai có thể.”</p></blockquote>
+      <div class="who"><b>Jack</b> · Nhà sáng lập Translucent</div></div>
+    <div class="say"><blockquote><p>Clay “…đã xây dựng một agent xử lý… việc phân loại lỗi, từ lượt sàng lọc đầu tiên đến đề xuất thay đổi code để sửa lỗi.”</p></blockquote>
+      <div class="who"><b>Kareem</b> · Clay</div></div>
+    <div class="note">
+      <p><span class="tag">Mẹo:</span> Trong vài tháng qua, <a href="https://claude.com/product/tag">Claude Tag</a> đã là người phản ứng đầu tiên (first responder) trực on-call cho các sự cố CI/CD tại Anthropic. Claude là tác giả của báo cáo tình hình (situation report) đầu tiên trong mọi sự cố gần đây có loại báo cáo này, thường công bố bản phân tích đầu tiên trong vòng <b>15 phút</b>.</p>
+      <p><a href="https://claude.com/blog/agent-identity-access-model">Claude Tag có tài khoản dịch vụ (service account) riêng</a> và quyền truy cập các công cụ mà một kỹ sư CI tại Anthropic cần, như Datadog hay Grafana. Các hướng dẫn thường trực được lưu trong file markdown dưới dạng skill, commit vào một repo GitHub. Nhờ đó, nhiều đồng đội có thể cùng cải tiến chúng và việc quản lý thay đổi được thực hiện giống như với code.</p>
+    </div>
+    <div class="mock" aria-label="Ví dụ Claude Tag xử lý thread on-call trên Slack">
+      <div class="mhead">Thread <span>#checkout-incidents</span></div>
+      <div class="msg"><div class="av"></div><div><span class="n">Marcus Nguyen</span><span class="t">2:14 PM</span><br><span class="mention">@Claude</span> tỷ lệ lỗi checkout tăng từ 0,3% lên 6% ngay sau lần deploy lúc 14:00 — bạn có thể đào sâu và tìm ra cái gì bị hỏng không?</div></div>
+      <div class="msg"><div class="av cl"></div><div><span class="n">Claude</span> <span class="badge" style="background:#EEE;color:#555">AGENT</span><span class="t">2:14 PM</span><br>Đã nhận — đang truy vết đợt tăng lỗi checkout kể từ lần deploy 14:00.
+        <ul>
+          <li>Đã lấy diff của lần deploy 14:00 từ GitHub (<code>#4821</code>)</li>
+          <li>Đã truy vấn Datadog — lỗi 502 khoanh vùng tại <code>cart-service</code></li>
+          <li>Tương quan với mức tăng 5× của lỗi timeout connection pool DB</li>
+          <li>Đã so sánh tỷ lệ lỗi theo khu vực với các phương án rollback</li>
+          <li class="run">Đang viết tóm tắt nguyên nhân gốc + khuyến nghị rollback…</li>
+        </ul>
+        <span class="t">Danh sách việc tính đến 2:18 PM (Hiện tại)</span><br><a href="#s2-2">Mở phiên trong Claude</a></div></div>
+    </div>
+    <p class="cap">Claude Tag tiếp nhận một thread on-call trên Slack và báo cáo tiến độ ngay trong kênh.</p>
+    <h3 id="clickhouse-gan-nhu-moi-giai-doan-sdlc-la-vong-lap-tu-dong">ClickHouse: gần như mọi giai đoạn SDLC là vòng lặp tự động</h3>
+    <p>Điều này thể hiện rõ nhất tại <a href="https://clickhouse.com/">ClickHouse</a>, nơi đồng sáng lập kiêm CTO <b>Alexey Milovidov</b> cho biết công ty cơ sở dữ liệu này đã biến gần như mọi giai đoạn SDLC thành một vòng lặp tự động. Hai agent chuyên biệt — một để sửa flaky test, một để tìm phần còn thiếu độ bao phủ kiểm thử (test coverage) — hiện là những contributor <b>đứng thứ 2 và thứ 3</b> của repo ClickHouse. Một nhóm agent riêng xử lý vận hành, và đội ngũ dùng Claude Code để xây dựng và cải tiến chính các agent đó.</p>
+  </section>
+
+  <section class="block" id="s2-3">
+    <h2 id="2-3-tang-toc-quy-trinh-bang-agent-accelerating-processes-with-agents"><span class="no">2.3</span>Tăng tốc quy trình bằng agent<span class="en">Accelerating processes with agents</span></h2>
+    <p>Một xu hướng nhất quán khác là các startup này không chỉ dùng vòng lặp agentic trong Claude Code để tăng tốc phát triển, mà còn tạo agent để tăng tốc các quy trình lặp lại và thường tẻ nhạt.</p>
+    <p>Đây thường là công việc thường nhật, được tự động hóa để dồn sự chú ý vào lợi thế cạnh tranh, quan hệ khách hàng và tăng trưởng doanh thu. Một trong những quy trình phổ biến nhất được Claude tăng tốc là <b>phân tích dữ liệu tự phục vụ (self-service data analytics)</b>.</p>
+    <p>Gần như công ty nào trong số này cũng có quy trình giúp họ ra quyết định nhanh với dữ liệu mới nhất, bao gồm cả dữ liệu phi cấu trúc — nhiên liệu cho những cú chuyển hướng (pivot) vốn rất thiết yếu trong vòng đời một startup.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:22%">Công ty</th><th>Ứng dụng agent</th></tr></thead>
+      <tbody>
+        <tr><td><b>Clay</b></td><td>Xây dựng một agent phân tích nội bộ.</td></tr>
+        <tr><td><b>Heidi</b></td><td>Dùng Claude Code để phân loại phản hồi của khách hàng và bác sĩ lâm sàng cùng với dữ liệu sử dụng, nhằm làm nổi bật những tín hiệu quan trọng cho insight sản phẩm.</td></tr>
+        <tr><td><b>ClickHouse, Omni</b></td><td>Ship những sản phẩm tích hợp sẵn kiểu phân tích dữ liệu bằng AI này, tất cả đều do Claude vận hành.</td></tr>
+        <tr><td><b>Crosby</b></td><td>Tóm tắt hàng nghìn tài liệu pháp lý bằng subagent.</td></tr>
+        <tr><td><b>Commure</b></td><td>Rà soát dữ liệu hồ sơ yêu cầu thanh toán (claims) để gắn cờ bất thường trên các cơ sở.</td></tr>
+        <tr><td><b>Translucent</b></td><td>Liên tục khai thác dữ liệu tài chính bệnh viện để tìm dấu hiệu cảnh báo mà không đội phân tích nào có thể phát hiện kịp thời.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><p><span class="tag">Mẹo:</span> <a href="https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code">Quy trình động (dynamic workflows)</a> có thể dùng để phân tán (fan out) nhiều subagent phân tích lượng lớn dữ liệu song song, hoặc thực hiện review đối kháng (adversarial review) đối với kết quả của một agent khác. Khi dùng mô hình như Claude Opus hoặc Claude Fable, hãy nói <em>“fan out multiple subagents”</em> (phân tán nhiều subagent) hoặc <em>“use a workflow”</em> (dùng một workflow).</p></div>
+    <div class="lbl">Sáu mẫu workflow (Six Workflow Patterns)</div>
+    <div class="grid3">
+      <div class="mini"><h4><i>1</i>Classify-and-Act</h4><p>Phân loại rồi hành động</p><p class="path">Tác vụ → bộ phân loại (classifier) → chuyển đến một agent phù hợp (A, B hoặc C).</p></div>
+      <div class="mini"><h4><i>2</i>Fanout-and-Synthesize</h4><p>Phân tán rồi tổng hợp</p><p class="path">Tác vụ → nhiều agent chạy song song → hội tụ kết quả → tổng hợp.</p></div>
+      <div class="mini"><h4><i>3</i>Adversarial Verification</h4><p>Kiểm chứng đối kháng</p><p class="path">Một worker trao đổi qua lại với nhiều verifier (bên kiểm chứng).</p></div>
+      <div class="mini"><h4><i>4</i>Generate-and-Filter</h4><p>Tạo rồi lọc</p><p class="path">Nhiều generator tạo ý tưởng → bộ lọc (rubric + loại trùng) → giữ ý tưởng tốt nhất, loại bỏ phần còn lại.</p></div>
+      <div class="mini"><h4><i>5</i>Tournament</h4><p>Đấu loại</p><p class="path">Các lần thử → giám khảo so sánh từng cặp (pairwise judges) → vòng chung kết → người thắng.</p></div>
+      <div class="mini"><h4><i>6</i>Loop Until Done</h4><p>Lặp đến khi xong</p><p class="path">Agent → có phát hiện mới? Có: tạo thêm agent khác · Không: hoàn tất.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== QUY TẮC 3 ===================== -->
+  <div class="part">Quy tắc 3 · Tin tưởng nhưng kiểm chứng</div>
+  <section class="block" id="s3-1">
+    <h2 id="3-1-tin-tuong-nhung-phai-kiem-chung-trust-but-verify"><span class="no">3.1</span>Tin tưởng, nhưng phải kiểm chứng<span class="en">Trust, but verify</span></h2>
+    <div class="quote">Bạn không thể tự động hóa một quy trình nếu không có cách đáng tin cậy để giám sát và kiểm chứng kết quả.</div>
+    <p>Quy tắc này là hệ quả tất yếu của Quy tắc 2: Tự động hóa việc tẻ nhạt. Bạn không thể tự động hóa một quy trình, trừ khi có cách đáng tin cậy để giám sát và kiểm chứng kết quả.</p>
+    <p>Đồng sáng lập Artemis Security <a href="https://www.linkedin.com/in/dan-shiebler-10219b42/">Dan Shiebler</a> cho biết tốc độ triển khai tăng lên chỉ khả thi…</p>
+    <div class="say"><blockquote><p>“…vì chúng tôi đã đầu tư sâu vào hạ tầng kiểm thử, cách tổ chức codebase và hệ thống tri thức của đội ngũ, những thứ cho phép agent ship trọn vẹn từ đầu đến cuối. Đây là bánh đà chúng tôi xây dựng cùng Claude: cấu trúc codebase, kho tri thức và đội ngũ theo đúng cách, và mọi đóng góp sẽ cộng dồn giá trị.”</p></blockquote>
+      <div class="who"><b>Dan Shiebler</b> · Artemis Security</div></div>
+    <div class="say"><blockquote><p>“Ban đầu chúng tôi trao cho Claude toàn quyền tự chủ và nó làm đúng những gì AI vẫn làm: ship code trông hợp lý, rất nhanh. Vấn đề là nó trôi lệch khỏi kiến trúc của chúng tôi theo những cách trông có vẻ đúng nhưng thực ra không phải. Vì vậy chúng tôi… viết ra mọi bất biến (invariant). Cách chúng tôi định hình vấn đề. Điều gì bắt buộc phải đúng trong mọi trường hợp. Cách chứng minh một thứ hoạt động thay vì tin vào một câu trả lời đầy tự tin. 567 dòng về cách đội ngũ này tư duy.”</p></blockquote>
+      <div class="who"><b><a href="https://www.linkedin.com/in/victor-c-hunt">Victor Hunt</a></b> · Đồng sáng lập kiêm CEO <a href="https://zingage.com/">Zingage</a></div></div>
+    <div class="note"><p><span class="tag">Mẹo:</span> Hãy đặt những gì không được thay đổi vào <code>CLAUDE.md</code> ở thư mục gốc của repo. Claude đọc file này khi bắt đầu mỗi phiên, nên các quy tắc kiến trúc, ranh giới bảo mật và những điều không thể thỏa hiệp sẽ theo cùng mọi phiên làm việc.</p></div>
+    <p>Cần nói rõ: <b>không startup nào trong số này để agent merge vào main rồi cầu may</b>. Nhiều công ty hoạt động trong các ngành được quản lý chặt chẽ và đòi hỏi khung quản trị (governance framework) vững chắc. Cainex là ví dụ đặc biệt tiêu biểu về việc kết hợp agent với các bước kiểm tra tất định (deterministic check) để đọc hồ sơ bệnh án và tạo mã y tế định hướng việc lập hóa đơn bệnh viện.</p>
+  </section>
+
+  <section class="block" id="s3-2">
+    <h2 id="3-2-vong-lap-tu-cai-thien-tai-cainex-cainex-case-study"><span class="no">3.2</span>Vòng lặp tự cải thiện tại Cainex<span class="en">Cainex case study</span></h2>
+    <div class="say"><blockquote><p>“Trong mã hóa y tế (medical coding), một mã sai không phải lỗi đánh máy. Đó là một sự kiện liên quan đến thanh toán và tuân thủ. Chỉ một thực tế đó chi phối cách chúng tôi xây dựng mọi thứ.”</p></blockquote>
+      <div class="who"><b><a href="https://www.linkedin.com/in/uriah-israel/">Uriah Israel</a></b> · Đồng sáng lập kiêm CTO <a href="https://www.cainex.com/">Cainex</a></div></div>
+    <div class="lbl">Tổng quan vòng lặp (theo mô tả của Uriah)</div>
+    <ol class="flow" role="list">
+      <li role="listitem"><b>1. Xử lý lô</b>Agent xử lý một lô hồ sơ</li>
+      <li role="listitem"><b>2. Kiểm toán viên review</b>Xem mã + lập luận, bình luận trên cả hai</li>
+      <li role="listitem"><b>3. Claude Code tiếp quản</b>Đọc dự đoán, chỉnh sửa, bình luận từ DB</li>
+      <li role="listitem"><b>4. Sửa hướng dẫn</b>Sửa nguyên tắc, không sửa ví dụ</li>
+      <li role="listitem"><b>5. Back-test</b>Golden set + mẫu ngẫu nhiên</li>
+      <li role="listitem"><b>6. Danh sách ngắn</b>Đề xuất, ca chưa giải quyết, câu hỏi</li>
+    </ol>
+    <h3 id="buoc-1-2-xu-ly-va-kiem-toan">Bước 1–2: Xử lý và kiểm toán</h3>
+    <div class="say"><blockquote><p>“Đây là vòng lặp Claude Code chạy cho chúng tôi. Chúng tôi xử lý một lô hồ sơ bằng agent, và các kiểm toán viên (auditor) review kết quả trong một ứng dụng nội bộ. Họ không chỉ thấy các mã. Họ thấy cả lập luận của mô hình, và bình luận trên cả hai…. Mọi thứ đều được quản lý phiên bản và có thể kiểm toán (auditable).”</p></blockquote></div>
+    <h3 id="buoc-3-4-claude-code-phan-tich-va-sua-huong-dan">Bước 3–4: Claude Code phân tích và sửa hướng dẫn</h3>
+    <div class="say"><blockquote><p>“Sau đó Claude Code tiếp quản. Nó đọc các dự đoán ban đầu cùng mọi chỉnh sửa và bình luận, trực tiếp từ cơ sở dữ liệu. Mỗi chỉnh sửa được gắn nhãn theo loại mã liên quan, nên Claude Code biết mình đang xem vấn đề về chẩn đoán, về thủ thuật hay một loại khác, và có thể đi thẳng đến hướng dẫn chi phối đúng loại mã hóa đó.</p>
+      <p>Từ đó, nó tìm ra phần trong hướng dẫn của agent đã gây ra sai sót và chỉnh sửa, hoặc viết hướng dẫn mới khi trường hợp thực sự mới. Mọi thay đổi đều được thực hiện trên một bộ hướng dẫn có quản lý phiên bản và được kiểm thử trên chính các hồ sơ đã thất bại. Quy tắc chúng tôi áp dụng: <b>sửa nguyên tắc, không sửa ví dụ</b>.”</p></blockquote></div>
+    <h3 id="buoc-5-6-back-test-va-ket-qua">Bước 5–6: Back-test và kết quả</h3>
+    <div class="say"><blockquote><p>“Tiếp theo là back-test. Một hồ sơ có thể có nhiều cách mã hóa chấp nhận được, nên đây không phải so khớp chuỗi. Bước kiểm tra kết hợp so khớp ngữ nghĩa với các bộ đáp án được chấp nhận, cùng một giám khảo (judge) đặt câu hỏi: ‘Đây là lỗi thật hay chỉ là một hướng đi hợp lệ khác?’, và Claude Code bổ sung các phép so sánh của riêng nó.</p>
+      <p>Nó chạy thay đổi ứng viên trên một golden set cộng với các mẫu ngẫu nhiên và làm lộ ra mọi hồi quy (regression) trước khi bất cứ thứ gì được ship. Kết quả trả về là một danh sách ngắn: các chỉnh sửa đề xuất, các hồ sơ nó không giải quyết được, và những câu hỏi nó cần được trả lời. Kỹ sư dành thời gian cho những ca thực sự khó thay vì 80% phần việc cơ học.”</p></blockquote></div>
+    <p>Có nhiều bài học tổng quát mà các nhà sáng lập có thể rút ra từ quy trình đặc thù của lĩnh vực thanh toán y tế này.</p>
+  </section>
+
+  <section class="block" id="s3-3">
+    <h2 id="3-3-bai-hoc-vong-lap-tu-cai-thien-va-golden-set-takeaways"><span class="no">3.3</span>Bài học: vòng lặp tự cải thiện và golden set<span class="en">Takeaways</span></h2>
+    <p>Ví dụ, Cainex dùng chuyên gia nghiệp vụ (subject matter expert) để thường xuyên review và định hướng lập luận của Claude, đồng thời đảm bảo những định hướng đó trở thành một phần của vòng lặp tự cải thiện. Tuy nhiên, các chuyên gia không có mặt để sửa từng ví dụ một; định hướng của họ được dùng như một phần của vòng lặp tự cải thiện. Như Uriah nói:</p>
+    <div class="quote">“Sửa nguyên tắc, không sửa ví dụ.” (Fix the principle, not the example.)</div>
+    <div class="note"><p><span class="tag">Mẹo:</span> Vòng lặp (loop) là các agent lặp lại chu kỳ làm việc cho đến khi đạt điều kiện dừng. Đây có thể là cách hiệu quả để dùng Claude Code cho công việc tự chủ hơn hoặc dài hạn (long-horizon). <a href="https://claude.com/blog/building-verification-loops-in-claude-code-with-skills">Bạn có thể dùng skill để định nghĩa tiêu chí agent cần đạt</a> (càng rõ ràng càng tốt) và để agent lặp lại cho đến khi đạt mục tiêu.</p></div>
+    <p>Ví dụ, nhiều tổ chức tạo agent, hay vòng lặp, xử lý flaky test vì điều kiện dừng rõ ràng và khép kín: agent có thể tự xác minh bản sửa bằng cách chạy lại bài test cho đến khi pass.</p>
+    <div class="lbl">Cơ chế một vòng lặp</div>
+    <ol class="flow" role="list">
+      <li role="listitem"><b>Claude làm việc</b>Thực hiện tác vụ, thử rồi dừng</li>
+      <li role="listitem"><b>Mô hình đánh giá (evaluator)</b>Kiểm tra điều kiện bạn đặt ra</li>
+      <li role="listitem"><b>Vòng lặp kết thúc</b>Đạt mục tiêu, hoặc chạm giới hạn số lượt</li>
+    </ol>
+    <p class="loopback">↺ Nếu điều kiện chưa đạt — gửi trả lại để Claude tiếp tục làm việc.</p>
+    <p>Bài học còn lại là sự chú trọng duy trì một “golden set” đánh giá vững chắc — tập hợp các cặp câu hỏi – đáp án đã được xác minh mà đội ngũ dùng để kiểm chứng độ chính xác của agent. <b>Mọi startup nên duy trì nhiều bộ eval cho các trường hợp sử dụng chính và cập nhật thường xuyên</b>, để ngăn trôi lệch (drift) và đánh giá các mô hình trong tương lai.</p>
+    <div class="say"><blockquote><p>“[Claude Code] cũng đã thay đổi cách chúng tôi quản lý tốc độ cập nhật mô hình. Các mô hình video và hình ảnh mới xuất hiện liên tục. Mỗi mô hình đòi hỏi skill mới, bộ đánh giá, logic định tuyến (routing) và kiểm thử production trước khi triển khai. Claude Code đã rút ngắn chu kỳ đó từ vài ngày xuống vài giờ, cho phép chúng tôi phát hiện vấn đề trên production và triển khai bản sửa ngay trong cùng phiên làm việc…. Khi bạn cạnh tranh với những công ty có quy mô nhân sự gấp 10 lần, đòn bẩy đó thay đổi mọi thứ.”</p></blockquote>
+      <div class="who"><b><a href="https://www.linkedin.com/in/amashrabov">Alex Mashrabov</a></b> · Đồng sáng lập kiêm CEO <a href="https://higgsfield.ai/">Higgsfield</a></div></div>
+  </section>
+
+  <section class="block" id="s3-4">
+    <h2 id="3-4-danh-gia-agent-va-quy-trinh-tat-dinh-evals-deterministic-processes"><span class="no">3.4</span>Đánh giá agent và quy trình tất định<span class="en">Evals &amp; deterministic processes</span></h2>
+    <div class="note"><p><span class="tag">Mẹo:</span> Khi mới bắt đầu xây agent, các đội ngũ có thể đi khá xa nhờ kết hợp kiểm thử thủ công, dogfooding (dùng sản phẩm nội bộ) và trực giác. Điểm gãy thường xuất hiện khi người dùng phản ánh agent có vẻ kém đi sau các thay đổi, và đội ngũ “bay mù” (flying blind) — không có cách xác minh nào ngoài đoán và thử. Đội ngũ không phân biệt được hồi quy thật với nhiễu, không thể tự động kiểm thử thay đổi trên hàng trăm kịch bản trước khi ship, cũng không đo lường được mức cải thiện. Tìm hiểu thêm: <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>.</p></div>
+    <div class="harness" role="group" aria-label="Các thành phần của bộ đánh giá agent">
+      <div class="t">Evaluation harness (khung chạy đánh giá)</div>
+      <div class="box"><div class="t">Evaluation suite (bộ đánh giá)</div>
+        <div class="box task"><div class="t">Task (tác vụ)</div>
+          <div class="k">GRADERS (BỘ CHẤM ĐIỂM)</div><span class="chip">deterministic_tests</span><span class="chip">llm_rubric</span><span class="chip">+2</span>
+          <div class="k">TRACKED METRICS (CHỈ SỐ THEO DÕI)</div><span class="chip g">n_turns</span><span class="chip g">tokens</span><span class="chip g">+2</span>
+          <div class="k">TRIALS (LẦN CHẠY THỬ)</div><span class="chip g">Trial #4 · trajectory</span>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="box"><div class="t">Outcome (kết quả)</div><span class="cap">Trạng thái cuối cùng của môi trường</span></div>
+        <div class="box" style="background:var(--secondary-light)"><div class="t">Graders evaluate</div><span class="cap">Bộ chấm điểm đánh giá quỹ đạo (trajectory) + kết quả → điểm số</span></div>
+      </div>
+    </div>
+    <p class="cap">Các thành phần của việc đánh giá agent.</p>
+    <p>Điểm cuối cùng Uriah nêu ra là quy trình này cần công sức.</p>
+    <div class="say"><blockquote><p>“Ban đầu nó không gọn gàng như vậy. Phiên bản đầu tiên của chúng tôi bị overfit. Nó ‘sửa’ bằng cách mã hóa chính trường hợp cụ thể, và chúng tôi tích tụ các bản vá thay vì trở nên thông minh hơn. Chúng tôi đã đổi cách tiếp cận để buộc hướng tới nguyên tắc tổng quát và giới hạn số lượng chi tiết cụ thể được phép đưa vào một thay đổi.”</p></blockquote>
+      <div class="who"><b>Uriah Israel</b> · Cainex</div></div>
+    <div class="note">
+      <p><span class="tag">Mẹo:</span> Agent AI không có tính tất định (deterministic), nhưng nhiều công việc trong các ngành bị quản lý chặt chẽ đòi hỏi quy trình phải được thực hiện giống hệt nhau mọi lần. Claude Code có những tính năng giúp kết hợp trí tuệ tiên tiến với quy trình tất định.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th style="width:22%">Tính năng</th><th>Mô tả</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://code.claude.com/docs/en/hooks">Hooks</a></td><td>Các lệnh do người dùng định nghĩa, kích hoạt tại những thời điểm cố định trong vòng đời của Claude Code và có thể đóng vai trò <b>cổng chặn cứng (hard gate)</b>. Chúng thực thi mọi lần bất kể mô hình quyết định gì. Ví dụ: chặn thao tác ghi không vượt qua lint, yêu cầu test pass trước khi commit, hoặc loại bỏ thông tin bí mật (secret) trước khi bất cứ thứ gì rời khỏi sandbox.</td></tr>
+          <tr><td><a href="https://code.claude.com/docs/en/workflows#orchestrate-subagents-at-scale-with-dynamic-workflows">Dynamic workflows</a></td><td>Điều phối subagent với trình tự tất định, cửa sổ ngữ cảnh (context window) riêng biệt và mục tiêu tập trung.</td></tr>
+          <tr><td><code>/goal</code></td><td>Hữu ích cho các tác vụ dài, phức tạp, nơi Claude có thể tuyên bố hoàn thành quá sớm, thiên vị phát hiện của chính mình khi review, và trôi lệch khỏi mục tiêu ban đầu.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ===================== QUY TẮC 4 ===================== -->
+  <div class="part">Quy tắc 4 · Xây để xây lại</div>
+  <section class="block" id="s4-1">
+    <h2 id="4-1-xay-de-xay-lai-build-for-rebuilding"><span class="no">4.1</span>Xây để xây lại<span class="en">Build for rebuilding</span></h2>
+    <div class="quote">Năng lực mô hình liên tục thay đổi bên dưới các đội ngũ này, nên rất ít thứ được coi là vĩnh viễn.</div>
+    <p>Nhiều startup AI-native này đang ở trạng thái liên tục tái tạo.</p>
+    <p>AI thường là trọng tâm của cả thứ họ xây dựng lẫn cách họ xây dựng. Vì năng lực mô hình không ngừng phát triển, những tính năng đột phá và phần khung (scaffolding) quan trọng bị loại bỏ ngay khi chúng trở thành chi phí chìm (sunk cost). Nhiều tổ chức coi việc liên tục xây lại này là một phần lợi thế cạnh tranh.</p>
+    <div class="say"><blockquote><p>“Cách chúng tôi làm ở Clay là bạn xây nó, rồi xây lại, rồi lại xây lại. Đến lần thứ tư, bạn biết mọi thứ cần thiết và làm đúng. Vì vậy chúng tôi không hẳn là vứt bỏ mọi thứ. Chúng tôi chỉ xây lại: và lần này với sự rõ ràng hơn.”</p></blockquote>
+      <div class="who"><b>Kareem</b> · Clay</div></div>
+    <div class="say"><blockquote><p>“Một lần xây lại chưa xong khi lối đi mới được ship. Nó chỉ xong khi lối đi cũ đã biến mất. Trước đây, việc dỡ bỏ (teardown) luôn thua trong cuộc chiến ưu tiên: nó tẻ nhạt và không ship ra tính năng nào.</p>
+      <p>Giờ đây, một kỹ sư của Commure chỉ cần gọi một skill Claude với nội dung đại loại ‘với mọi feature flag đã được phát hành cho tất cả người dùng, hãy mở một PR gỡ bỏ flag đó và phần code liên quan’, rồi kỹ sư review kết quả trả về. Những đợt migration từng ngốn nhiều chu kỳ phát triển giờ chỉ là một bản kế hoạch và một lượt fan out, xong trong vài giờ.”</p></blockquote>
+      <div class="who"><b>Tanay</b> · Đồng sáng lập Commure</div></div>
+    <div class="note"><p><span class="tag">Mẹo:</span> Dùng <a href="https://code.claude.com/docs/en/worktrees">git worktrees</a> để chạy một lần xây lại trong bản sao tách biệt của repo, trong khi phiên bản hiện tại vẫn nguyên vẹn. Claude Code có thể tạo worktree giúp bạn — bạn có v2 chạy song song với v1, chạy eval trên cả hai và chỉ merge khi phiên bản mới thắng. Đây là điều khiến việc “xây bốn lần” trở nên rẻ.</p></div>
+<pre class="tree" aria-label="Ví dụ cấu trúc git worktree"><span class="p">$</span> tree -L 1 <span class="d">~/projects</span>
+<span class="d">~/projects</span>
+├── <span class="d">acme-web</span>          <span class="c">← worktree chính</span> <span class="b">[main]</span>
+├── <span class="d">acme-web-feature</span>  <span class="c">← liên kết</span> <span class="b">[feature/checkout-flow]</span>
+└── <span class="d">acme-web-hotfix</span>   <span class="c">← liên kết</span> <span class="b">[hotfix/payment-bug]</span>
+
+<span class="c">Một repository, một object store — ba bản checkout bạn có thể làm việc
+đồng thời, mỗi bản trên nhánh riêng.</span></pre>
+    <p class="cap">Mỗi worktree liên kết là một thư mục bình thường với nhánh được checkout riêng; cả ba dùng chung một <code>.git</code> object store bên trong <code>acme-web</code>.</p>
+  </section>
+
+  <section class="block" id="s4-2">
+    <h2 id="4-2-tu-cai-thien-va-tai-kien-truc-self-improvement-re-architecture"><span class="no">4.2</span>Tự cải thiện và tái kiến trúc<span class="en">Self-improvement &amp; re-architecture</span></h2>
+    <p>Kareem cũng mô tả một phần “con hào” (moat) của Clay là khả năng liên tục xây lại, tiến hóa và tạo vòng lặp tự cải thiện.</p>
+    <div class="say"><blockquote><p>“Tôi nghĩ con hào của bất kỳ công ty nào lúc này là phải có khả năng tự cải thiện. Clay là một cỗ máy doanh thu tự học. Bạn càng dùng nhiều, chúng tôi càng biết ai là khách hàng tốt nhất của bạn, bạn nên nói gì, điều gì đã hiệu quả, điều gì không, và tất cả thay đổi theo thời gian.”</p>
+      <p>“Cuộc đua thực chất là ai tiếp cận được kênh phân phối (distribution) nhanh nhất… để bạn có thể giúp từng [khách hàng] và nhờ đó tự cải thiện.”</p></blockquote>
+      <div class="who"><b>Kareem</b> · Clay</div></div>
+    <p>Tại sự kiện <a href="https://www.youtube.com/live/OFDm3T7pVlc?si=Z_RENcJSqm8H79aj">Code with Claude tháng 5/2026</a>, <a href="https://www.linkedin.com/in/nikogrupen">Niko Grupen</a>, Trưởng bộ phận AI ứng dụng (Head of Applied AI) của <a href="https://www.harvey.ai/">Harvey</a>, chia sẻ rằng mỗi làn sóng năng lực mô hình mới — khả năng suy luận nổi trội (emergent reasoning), tự động hóa agentic, lập kế hoạch và điều phối — đều đòi hỏi tái kiến trúc toàn bộ nền tảng.</p>
+    <div class="say"><blockquote><p>“Nếu bạn hỏi tôi sáu tháng trước kiến trúc của chúng tôi trông thế nào, tôi sẽ đưa ra câu trả lời khác hoàn toàn so với hiện tại. Nếu chúng tôi không sẵn sàng nói ‘Này, chúng ta cần bỏ cái này và chuyển sang agent-native’, chúng tôi đơn giản là không thể có những năng lực này trên nền tảng ngay lúc này.”</p></blockquote>
+      <div class="who"><b>Niko Grupen</b> · Harvey</div></div>
+    <div class="note"><p><span class="tag">Mẹo:</span> Với các đợt viết lại không đơn giản, hãy khởi động Claude Code ở <a href="https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode">plan mode</a> (chế độ lập kế hoạch) (<code>--plan</code> hoặc nhấn <code>Shift+Tab</code>). Claude sẽ khám phá codebase và đề xuất hướng xây lại trước khi viết bất kỳ dòng code nào — bạn phê duyệt hoặc điều hướng lại. Đây là chỗ rẻ nhất để phát hiện một lần xây lại sắp trôi lệch khỏi kiến trúc của bạn.</p></div>
+  </section>
+
+  <!-- ===================== QUY TẮC 5 ===================== -->
+  <div class="part">Quy tắc 5 · Prototype → sản phẩm</div>
+  <section class="block" id="s5-1">
+    <h2 id="5-1-tao-prototype-dung-noi-bo-dua-vao-production-prototype-dogfood-productionize"><span class="no">5.1</span>Tạo prototype, dùng nội bộ, đưa vào production<span class="en">Prototype, dogfood, productionize</span></h2>
+    <div class="quote">Xây dựng bằng AI giúp các startup này tạo ra sản phẩm AI mang tính đột phá — bánh đà nằm ở trung tâm quy trình của họ.</div>
+    <p>Nhiều startup có một bánh đà then chốt ở trung tâm quy trình phát triển. Xây dựng bằng AI giúp họ tạo ra các sản phẩm AI đột phá.</p>
+    <p>Khi lập trình viên nâng cao thực hành lập trình agentic, họ nắm chắc hơn năng lực của mô hình và có thêm hiểu biết về cách thiết kế harness đang phát triển ở tuyến đầu. Sau đó, họ có thể dùng nguồn cảm hứng này cho agent và sản phẩm của chính mình.</p>
+    <div class="say"><blockquote><p>“Chúng tôi lấy cảm hứng từ cách tiếp cận dùng file thay vì embedding [của Anthropic], điều đó khích lệ chúng tôi giữ mọi thứ đơn giản trong sản phẩm của mình. Chúng tôi đã tránh được rất nhiều phức tạp lẽ ra phát sinh từ một pipeline RAG.”</p>
+      <p>“Chúng tôi cũng thấy cách harness của Claude Code cho phép người dùng làm nhiều việc song song và đã áp dụng một số khái niệm đó vào giao diện của chính mình.”</p></blockquote>
+      <div class="who"><b>Chris</b> · Omni</div></div>
+    <p>Điều này cũng giúp họ luôn nắm sát hiệu năng sản phẩm của chính mình.</p>
+    <div class="say"><blockquote><p>“Vì công cụ tạo ứng dụng (app builder) của chúng tôi cũng dùng mô hình Anthropic phía sau, nếu chúng tôi thấy một hành vi nào đó trên sản phẩm… chúng tôi có thể nhanh chóng debug cục bộ qua Claude Code để biết đó là hành vi của mô hình hay vấn đề của harness. Điều này đã giúp cải thiện đáng kể chu kỳ phân loại sự cố (triage) của chúng tôi.”</p></blockquote>
+      <div class="who"><b>Mukund</b> · Emergent</div></div>
+    <p>Mô hình chúng tôi nghe được nhiều lần là:</p>
+    <ol class="flow" role="list">
+      <li role="listitem"><b>1. Prototype</b>Xây một agent nội bộ bằng Claude Code</li>
+      <li role="listitem"><b>2. Dogfood</b>Dùng nội bộ</li>
+      <li role="listitem"><b>3. Productionize</b>Tùy phản hồi, nâng cấp thành sản phẩm cho khách hàng, thường dùng Claude API, SDK hoặc Claude Managed Agents</li>
+    </ol>
+    <div class="say"><blockquote><p>“Chúng tôi đã xây các agent AI riêng [trong sản phẩm] để đội ngũ tương tác trực tiếp, bao gồm một agent trong SQL console và một AI SRE. Chúng tôi dùng Claude Code để xây dựng và cải tiến chính các agent này. Công cụ vận hành trải nghiệm AI của khách hàng chúng tôi, một phần, được xây bằng AI.”</p></blockquote>
+      <div class="who"><b>Alexey</b> · ClickHouse</div></div>
+  </section>
+
+  <!-- ===================== TỔNG KẾT ===================== -->
+  <div class="part">Tổng kết</div>
+  <section class="block" id="s6">
+    <h2 id="6-checklist-the-checklist"><span class="no">6</span>Checklist<span class="en">The Checklist</span></h2>
+    <p>Tài liệu này đã đề cập nhiều nội dung. Dưới đây là các mẹo chính được tổng hợp trên một trang:</p>
+    <div class="check-head">
+      <span id="ckCount">0/11 mục đã hoàn thành</span>
+      <div class="progress" aria-hidden="true"><i id="ckBar"></i></div>
+      <button class="btn" id="ckReset" type="button">Làm mới</button>
+    </div>
+    <h3 id="chuong-1-ai-cung-co-the-ship">Chương 1: Ai cũng có thể ship</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"><span class="txt">Claude không thể hiểu những gì nó không nhìn thấy. Kết nối Claude với các nguồn dữ liệu chuẩn và công cụ đội ngũ dùng hằng ngày qua <a href="https://code.claude.com/docs/en/mcp">MCP</a> hoặc CLI.</span></label></li>
+      <li><label><input type="checkbox"><span class="txt">Tạo một <a href="https://code.claude.com/docs/en/plugin-marketplaces">plugin marketplace của công ty</a> để thực hành tốt nhất của một nhân viên được chuyển giao tức thì cho người khác qua skill. Dùng file <code>CLAUDE.md</code> trong từng thư mục con của repo cho quy ước lập trình riêng của thư mục đó, áp dụng mọi lúc. Dùng skill cho các quy trình thao tác theo nhu cầu.</span></label></li>
+    </ul>
+    <h3 id="chuong-2-tu-dong-hoa-viec-te-nhat">Chương 2: Tự động hóa việc tẻ nhạt</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"><span class="txt">Thiết lập <a href="https://code.claude.com/docs/en/code-review">Code Review</a> (research preview) trên một repo để có lượt review tự động cho PR.</span></label></li>
+      <li><label><input type="checkbox"><span class="txt">Đưa <a href="https://claude.com/product/tag">Claude Tag</a> (public beta) vào quy trình phản ứng on-call CI/CD và phân loại lỗi.</span></label></li>
+      <li><label><input type="checkbox"><span class="txt"><a href="https://code.claude.com/docs/en/workflows#orchestrate-subagents-at-scale-with-dynamic-workflows">Dynamic workflows</a> có thể dùng để phân tán nhiều subagent phân tích lượng lớn dữ liệu song song, hoặc review đối kháng kết quả của một agent khác.</span></label></li>
+    </ul>
+    <h3 id="chuong-3-tin-tuong-nhung-phai-kiem-chung">Chương 3: Tin tưởng, nhưng phải kiểm chứng</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"><span class="txt">Đặt những gì không được thay đổi vào <code>CLAUDE.md</code> ở thư mục gốc của repo.</span></label></li>
+      <li><label><input type="checkbox"><span class="txt">Dùng <a href="https://code.claude.com/docs/en/workflows">vòng lặp (loop)</a> — các agent lặp lại chu kỳ làm việc cho đến khi đạt điều kiện dừng — cho công việc tự chủ hơn hoặc dài hạn.</span></label></li>
+      <li><label><input type="checkbox"><span class="txt">Thiết lập quy trình <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">xây dựng và duy trì bộ đánh giá agent (eval)</a>.</span></label></li>
+      <li><label><input type="checkbox"><span class="txt"><a href="https://code.claude.com/docs/en/hooks">Hooks</a> là các lệnh do người dùng định nghĩa, kích hoạt tại những thời điểm cố định trong vòng đời của Claude Code và có thể đóng vai trò cổng chặn cứng. Dùng hooks khi một phần công việc cần có tính tất định.</span></label></li>
+    </ul>
+    <h3 id="chuong-4-xay-de-xay-lai">Chương 4: Xây để xây lại</h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox"><span class="txt">Dùng <a href="https://code.claude.com/docs/en/worktrees">git worktrees</a> để chạy một lần xây lại trong bản sao tách biệt của repo, trong khi phiên bản hiện tại vẫn nguyên vẹn. Đây là điều khiến việc “xây bốn lần” trở nên rẻ.</span></label></li>
+      <li><label><input type="checkbox"><span class="txt">Với các đợt viết lại không đơn giản, khởi động Claude Code ở <a href="https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode">plan mode</a> (<code>/plan</code> hoặc nhấn <code>Shift+Tab</code>). Claude sẽ khám phá codebase và đề xuất hướng xây lại trước khi viết bất kỳ dòng code nào — bạn phê duyệt hoặc điều hướng lại. Đây là chỗ rẻ nhất để phát hiện một lần xây lại sắp trôi lệch khỏi kiến trúc của bạn.</span></label></li>
+    </ul>
+  </section>
+
+  <section class="block" id="s7">
+    <h2 id="7-startup-o-tuyen-dau-xay-dung-o-tuyen-dau-startups-on-the-frontier-build-at-the-frontier"><span class="no">7</span>Startup ở tuyến đầu xây dựng ở tuyến đầu<span class="en">Startups on the frontier build at the frontier</span></h2>
+    <p>Những insight này đến từ chính những người đồng hành đang xây dựng ở tuyến đầu, và chúng tôi hy vọng bạn thấy chúng thiết thực, có thể áp dụng ngay. Cộng đồng startup của Claude là nguồn cảm hứng, thực hành tốt nhất và lời khuyên không ngừng. Bạn có thể tham gia cộng đồng này bằng cách:</p>
+    <ul class="plain">
+      <li><a href="https://claude.com/programs/startups">Đăng ký Startup Newsletter và tham gia chương trình dành cho startup.</a></li>
+      <li><a href="https://academy.claude.com/code/webinars">Lưu lại các webinar Claude Code sắp diễn ra.</a></li>
+      <li><a href="https://luma.com/claudecommunity">Tham dự một sự kiện gần bạn.</a></li>
+      <li>Theo dõi chúng tôi trên <a href="http://claudedevs/">X</a> và <a href="http://claude/">LinkedIn</a> để cập nhật thông tin mới nhất.</li>
+      <li>Đóng góp trên <a href="https://www.reddit.com/r/ClaudeAI/">Reddit</a> và <a href="https://discord.com/invite/6PPFFzqPDZ">Discord</a>.</li>
+    </ul>
+  </section>
+
+</article>
+    </main>
+<aside class="toc" aria-label="Mục lục bài viết">
+  <p class="toc__title">Trong bài này</p>
+  <ul class="toc__list">
+<li><a class="toc__link" href="#0-doanh-nghiep-ai-native-lam-viec-o-tuyen-dau-ai-natives-working-at-the-frontier">0 Doanh nghiệp AI-native làm việc ở tuyến đầu AI natives working at the frontier</a></li>
+<li><a class="toc__link" href="#1-1-ai-cung-co-the-ship-everyone-ships">1.1 Ai cũng có thể ship Everyone ships</a></li>
+<li><a class="toc__link" href="#1-2-tao-ket-noi-create-connections">1.2 Tạo kết nối Create connections</a></li>
+<li><a class="toc__link" href="#1-3-trinh-dien-prototype-tai-buoi-standup-standup-showcases">1.3 Trình diễn prototype tại buổi standup Standup showcases</a></li>
+<li><a class="toc__link" href="#1-4-chia-se-skill-share-skills">1.4 Chia sẻ skill Share skills</a></li>
+<li><a class="toc__link" href="#2-1-tu-dong-hoa-viec-te-nhat-automate-the-tedium">2.1 Tự động hóa việc tẻ nhạt Automate the tedium</a></li>
+<li><a class="toc__link" href="#2-2-vong-doi-phat-trien-phan-mem-thuan-ai-ai-native-sdlcs">2.2 Vòng đời phát triển phần mềm thuần AI AI-native SDLCs</a></li>
+<li><a class="toc__link toc__link--sub" href="#review-code-bang-agent">Review code bằng agent</a></li>
+<li><a class="toc__link toc__link--sub" href="#agent-tuy-chinh-va-vong-lap">Agent tùy chỉnh và vòng lặp</a></li>
+<li><a class="toc__link toc__link--sub" href="#clickhouse-gan-nhu-moi-giai-doan-sdlc-la-vong-lap-tu-dong">ClickHouse: gần như mọi giai đoạn SDLC là vòng lặp tự động</a></li>
+<li><a class="toc__link" href="#2-3-tang-toc-quy-trinh-bang-agent-accelerating-processes-with-agents">2.3 Tăng tốc quy trình bằng agent Accelerating processes with agents</a></li>
+<li><a class="toc__link" href="#3-1-tin-tuong-nhung-phai-kiem-chung-trust-but-verify">3.1 Tin tưởng, nhưng phải kiểm chứng Trust, but verify</a></li>
+<li><a class="toc__link" href="#3-2-vong-lap-tu-cai-thien-tai-cainex-cainex-case-study">3.2 Vòng lặp tự cải thiện tại Cainex Cainex case study</a></li>
+<li><a class="toc__link toc__link--sub" href="#buoc-1-2-xu-ly-va-kiem-toan">Bước 1–2: Xử lý và kiểm toán</a></li>
+<li><a class="toc__link toc__link--sub" href="#buoc-3-4-claude-code-phan-tich-va-sua-huong-dan">Bước 3–4: Claude Code phân tích và sửa hướng dẫn</a></li>
+<li><a class="toc__link toc__link--sub" href="#buoc-5-6-back-test-va-ket-qua">Bước 5–6: Back-test và kết quả</a></li>
+<li><a class="toc__link" href="#3-3-bai-hoc-vong-lap-tu-cai-thien-va-golden-set-takeaways">3.3 Bài học: vòng lặp tự cải thiện và golden set Takeaways</a></li>
+<li><a class="toc__link" href="#3-4-danh-gia-agent-va-quy-trinh-tat-dinh-evals-deterministic-processes">3.4 Đánh giá agent và quy trình tất định Evals &amp; deterministic processes</a></li>
+<li><a class="toc__link" href="#4-1-xay-de-xay-lai-build-for-rebuilding">4.1 Xây để xây lại Build for rebuilding</a></li>
+<li><a class="toc__link" href="#4-2-tu-cai-thien-va-tai-kien-truc-self-improvement-re-architecture">4.2 Tự cải thiện và tái kiến trúc Self-improvement &amp; re-architecture</a></li>
+<li><a class="toc__link" href="#5-1-tao-prototype-dung-noi-bo-dua-vao-production-prototype-dogfood-productionize">5.1 Tạo prototype, dùng nội bộ, đưa vào production Prototype, dogfood, productionize</a></li>
+<li><a class="toc__link" href="#6-checklist-the-checklist">6 Checklist The Checklist</a></li>
+<li><a class="toc__link toc__link--sub" href="#chuong-1-ai-cung-co-the-ship">Chương 1: Ai cũng có thể ship</a></li>
+<li><a class="toc__link toc__link--sub" href="#chuong-2-tu-dong-hoa-viec-te-nhat">Chương 2: Tự động hóa việc tẻ nhạt</a></li>
+<li><a class="toc__link toc__link--sub" href="#chuong-3-tin-tuong-nhung-phai-kiem-chung">Chương 3: Tin tưởng, nhưng phải kiểm chứng</a></li>
+<li><a class="toc__link toc__link--sub" href="#chuong-4-xay-de-xay-lai">Chương 4: Xây để xây lại</a></li>
+<li><a class="toc__link" href="#7-startup-o-tuyen-dau-xay-dung-o-tuyen-dau-startups-on-the-frontier-build-at-the-frontier">7 Startup ở tuyến đầu xây dựng ở tuyến đầu Startups on the frontier build at the frontier</a></li>
+  </ul>
+</aside>
+  </div>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

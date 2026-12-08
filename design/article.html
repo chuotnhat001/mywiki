@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý ngữ cảnh - Claude AIO - MyWiki</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="article.css">
+  <link rel="stylesheet" href="content.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div class="app app--detail">
+
+    <aside class="sidebar" aria-label="Điều hướng">
+      <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true">W</span>MyWiki</a>
+      <button class="sidebar__toggle" type="button" aria-expanded="false">☰ Menu</button>
+      <form class="search" role="search" onsubmit="return false">
+        <span class="search__icon" aria-hidden="true">⌕</span>
+        <input class="search__input" type="search" placeholder="Tìm kiếm trong sổ tay" aria-label="Tìm kiếm">
+      </form>
+      <nav class="nav" aria-label="Giáo trình và bài viết cùng chủ đề">
+        <a class="nav__up" href="index.html">⌂ Trang chủ</a>
+        <a class="nav__up" href="course.html">← Claude AIO</a>
+        <p class="nav__heading">📘 Claude AIO</p>
+        <div class="nav__sub">
+          <a class="nav__link" href="article.html"><span class="nav__num">01</span>Giới thiệu</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">02</span>Cài đặt</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">03</span>Lệnh cơ bản</a>
+          <a class="nav__link" href="article.html" aria-current="page"><span class="nav__num">04</span>Quản lý ngữ cảnh</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">05</span>Subagents</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">06</span>Hooks</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">07</span>Skills</a>
+          <a class="nav__link" href="article.html"><span class="nav__num">08</span>Quy trình thực chiến</a>
+        </div>
+        <hr class="nav__divider">
+        <p class="nav__heading">Cùng chủ đề</p>
+        <a class="nav__link" href="course.html"><span class="nav__icon" aria-hidden="true">📘</span>Claude AIO</a>
+        <a class="nav__link" href="article.html"><span class="nav__icon" aria-hidden="true">⚡</span>Superpowers</a>
+        <a class="nav__link" href="article.html"><span class="nav__icon" aria-hidden="true">🧭</span>GSD Framework</a>
+        <a class="nav__link" href="article.html"><span class="nav__icon" aria-hidden="true">🧱</span>Gstack</a>
+      </nav>
+    </aside>
+
+    <main class="main" id="main">
+      <article class="doc">
+        <nav aria-label="Vị trí hiện tại">
+          <ol class="breadcrumb">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="topic.html">AI Engineering</a></li>
+            <li><a href="course.html">Claude AIO</a></li>
+            <li aria-current="page">Quản lý ngữ cảnh</li>
+          </ol>
+        </nav>
+
+        <div class="part">Nền tảng</div>
+
+        <section class="block" id="s1">
+          <h2><span class="no">I.</span>Cửa sổ ngữ cảnh là gì</h2>
+          <p class="kicker">Tài nguyên hữu hạn quyết định chất lượng của cả phiên làm việc</p>
+          <p>Mỗi lượt trao đổi, tệp đã đọc và kết quả lệnh đều chiếm một phần cửa sổ. Khi đầy, các phần cũ bị nén hoặc cắt, và agent có thể quên quyết định đã chốt trước đó <a class="cite" href="#ref1">[1]</a>.</p>
+
+          <div class="stats">
+            <div class="stat"><b>1</b><span>mục tiêu rõ ràng cho mỗi phiên làm việc</span><div class="bar"><i style="width:25%"></i></div></div>
+            <div class="stat"><b>~60%</b><span>mức sử dụng nên chủ động dùng /compact</span><div class="bar"><i style="width:60%"></i></div></div>
+            <div class="stat"><b>200 dòng</b><span>độ dài tối đa gợi ý cho CLAUDE.md</span><div class="bar"><i style="width:40%"></i></div></div>
+            <div class="stat"><b>3 lệnh</b><span>đủ để kiểm soát ngữ cảnh hằng ngày</span><div class="bar"><i style="width:30%"></i></div></div>
+          </div>
+
+          <h3 id="s1a">A. Điều gì chiếm chỗ trong cửa sổ</h3>
+          <ul>
+            <li>Lịch sử hội thoại của phiên hiện tại.</li>
+            <li>Nội dung các tệp đã được đọc.</li>
+            <li>Kết quả của các lệnh đã chạy.</li>
+            <li>Nội dung <code>CLAUDE.md</code> nạp ở đầu phiên.</li>
+          </ul>
+          <div class="quote">Quy tắc thực tế: tách việc lớn thành các phiên ngắn, mỗi phiên có một mục tiêu rõ ràng.<cite>Ghi chú biên soạn</cite></div>
+        </section>
+
+        <div class="part">Thực hành</div>
+
+        <section class="block" id="s2">
+          <h2><span class="no">II.</span>CLAUDE.md</h2>
+          <p class="kicker">Tệp được nạp vào đầu mỗi phiên, nên chỉ đặt những gì luôn đúng</p>
+
+          <h3 id="s2a">A. Nên đưa vào và không nên đưa vào</h3>
+          <div class="tbl-cap">Bảng I — Phân loại nội dung CLAUDE.md</div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th style="width:28%">Nhóm</th><th>Ví dụ</th><th>Đánh giá</th></tr></thead>
+            <tbody>
+              <tr><td class="lbl">Lệnh dự án</td><td>Build, test, lint</td><td><span class="badge ok">Nên đưa vào</span></td></tr>
+              <tr><td class="lbl">Quy ước</td><td>Đặt tên, cấu trúc thư mục</td><td><span class="badge ok">Nên đưa vào</span></td></tr>
+              <tr><td class="lbl">Ràng buộc</td><td>Không sửa thư mục content/</td><td><span class="badge ok">Nên đưa vào</span></td></tr>
+              <tr><td class="lbl">Mô tả từng hàm</td><td>Hàm A nhận X trả về Y</td><td><span class="badge crit">Không nên</span></td></tr>
+              <tr><td class="lbl">Thông tin một tác vụ</td><td>Cách sửa lỗi hôm nay</td><td><span class="badge hl">Để trong prompt</span></td></tr>
+            </tbody>
+          </table></div>
+          <div class="note"><b>Nguyên tắc:</b> nếu thông tin đọc được từ mã nguồn, đừng chép nó vào CLAUDE.md.</div>
+
+          <h3 id="s2b">B. Vòng lặp cải tiến CLAUDE.md</h3>
+          <ol class="flow" role="list">
+            <li><span class="n">1</span><b>Agent mắc lỗi.</b></li>
+            <li><span class="n">2</span><b>Xác định loại lỗi</b> chứ không phải triệu chứng.</li>
+            <li><span class="n">3</span><b>Viết thành một quy tắc</b> ngắn.</li>
+            <li><span class="n">4</span><b>Kiểm chứng</b> lỗi không tái diễn.</li>
+          </ol>
+
+          <div class="pre-lbl">Mẫu 1 — CLAUDE.md tối thiểu</div>
+          <div class="pre-wrap"><button class="copy" type="button">Sao chép mẫu</button><pre>PROJECT: MyWiki
+BUILD: npm run build
+TEST: node --test
+RULES:
+- Không bao giờ sửa thư mục content/ khi chưa hỏi
+- Chạy test sau mỗi lần thay đổi code
+ANTI-PATTERNS:
+- [lỗi cụ thể từng xảy ra, có ghi ngày]</pre></div>
+
+          <p>Cùng kiểu trình bày cho code có từ khóa và chuỗi ký tự:</p>
+          <div class="pre-wrap"><button class="copy" type="button">Sao chép code</button><pre><span class="k">def</span> load_context(task, budget):
+  files = select_files(task)
+  <span class="k">if</span> tokens(files) &gt; budget.max_tokens:
+    <span class="k">return</span> compact(files, <span class="c">"summary"</span>)
+  <span class="k">return</span> files</pre></div>
+        </section>
+
+        <section class="block" id="s3">
+          <h2><span class="no">III.</span>Các lệnh kiểm soát ngữ cảnh</h2>
+          <p class="kicker">Ba lệnh đủ dùng cho công việc hằng ngày</p>
+          <div class="tbl-cap">Bảng II — Lệnh và thời điểm sử dụng</div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Lệnh</th><th>Tác dụng</th><th>Khi nào dùng</th></tr></thead>
+            <tbody>
+              <tr><td class="lbl"><code>/clear</code></td><td>Xóa toàn bộ ngữ cảnh</td><td>Chuyển sang việc không liên quan</td></tr>
+              <tr><td class="lbl"><code>/compact</code></td><td>Tóm tắt và nén ngữ cảnh</td><td>Phiên dài nhưng vẫn cùng mục tiêu</td></tr>
+              <tr><td class="lbl"><code>/context</code></td><td>Xem mức sử dụng hiện tại</td><td>Kiểm tra trước khi bắt đầu việc lớn</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="checklist">
+            <div class="ck-head"><span class="ck-title">Trước khi bắt đầu một phiên mới</span><span class="ck-meta"><span class="ck-count"></span><button class="ck-reset" type="button">Làm mới</button></span></div>
+            <div class="ck-bar"><i></i></div>
+            <ul>
+              <li><label><input type="checkbox"><span>Phiên này có đúng một mục tiêu rõ ràng không?</span></label></li>
+              <li><label><input type="checkbox"><span>CLAUDE.md đã có lệnh build và test chính xác chưa?</span></label></li>
+              <li><label><input type="checkbox"><span>Đã dùng /clear nếu việc trước không liên quan chưa?</span></label></li>
+            </ul>
+          </div>
+          <div class="note critical">Nếu phiên đã quá dài mà chưa nén, hãy chạy /compact trước khi giao việc mới.</div>
+        </section>
+
+        <div class="part">Tham khảo</div>
+
+        <section class="block" id="refs">
+          <h2><span class="no">TL.</span>Tài liệu tham khảo</h2>
+          <ol class="refs">
+            <li id="ref1"><b>[1]</b><span>Anthropic, "Claude Code Documentation: Manage context," docs.anthropic.com, 2026.</span></li>
+            <li id="ref2"><b>[2]</b><span>M. Hashimoto, "My AI Adoption Journey," mitchellh.com, 2026.</span></li>
+          </ol>
+        </section>
+
+        <nav class="pager" aria-label="Bài trước và bài sau">
+          <a class="pager__link" href="article.html"><span class="pager__label">← Bài trước</span><span class="pager__title">03. Lệnh cơ bản</span></a>
+          <a class="pager__link pager__link--next" href="article.html"><span class="pager__label">Bài sau →</span><span class="pager__title">05. Subagents</span></a>
+        </nav>
+      </article>
+    </main>
+
+    <aside class="toc" aria-label="Mục lục bài viết">
+      <p class="toc__title">Trong bài này</p>
+      <ul class="toc__list">
+        <li><a class="toc__link" href="#s1">I. Cửa sổ ngữ cảnh là gì</a></li>
+        <li><a class="toc__link toc__link--sub" href="#s1a">A. Điều gì chiếm chỗ</a></li>
+        <li><a class="toc__link" href="#s2">II. CLAUDE.md</a></li>
+        <li><a class="toc__link toc__link--sub" href="#s2a">A. Nên và không nên</a></li>
+        <li><a class="toc__link toc__link--sub" href="#s2b">B. Vòng lặp cải tiến</a></li>
+        <li><a class="toc__link" href="#s3">III. Các lệnh kiểm soát</a></li>
+        <li><a class="toc__link" href="#refs">Tài liệu tham khảo</a></li>
+      </ul>
+    </aside>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
