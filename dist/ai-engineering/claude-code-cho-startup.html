@@ -6,7 +6,7 @@
   <title>Hướng dẫn Claude Code dành cho Startup - MyWiki</title>
   <link rel="stylesheet" href="../assets/styles.css">
 </head>
-<body>
+<body data-root="../">
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
   <div class="app app--detail">
 <aside class="sidebar" aria-label="Điều hướng">
@@ -16,6 +16,7 @@
     <span class="search__icon" aria-hidden="true">⌕</span>
     <input class="search__input" type="search" placeholder="Tìm kiếm trong sổ tay" aria-label="Tìm kiếm">
   </form>
+  <div class="search-results" id="search-results" aria-live="polite" hidden></div>
   <nav class="nav" aria-label="Điều hướng nội dung">
 <a class="nav__up" href="../index.html">⌂ Trang chủ</a>
 <a class="nav__up" href="index.html">← AI Engineering</a>
@@ -449,6 +450,9 @@
   </ul>
 </aside>
   </div>
+  <script src="../assets/minisearch.js"></script>
+  <script src="../assets/search-index.js"></script>
+  <script src="../assets/search.js"></script>
   <script src="../assets/app.js"></script>
 </body>
 </html>

@@ -10,6 +10,9 @@ import { rewriteInternalLinks } from "./links.js";
 import { renderPage, esc } from "./layout.js";
 import { HOME_OUTPUT, articleOutput, lessonOutput, topicOutput } from "./paths.js";
 import { articleMain, courseMain, homeMain, topicMain } from "./views.js";
+import { htmlToText } from "./search-docs.js";
+
+const MINISEARCH_UMD = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "node_modules", "minisearch", "dist", "umd", "index.js");
 
 const ASSETS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "assets");
 const CSS_FILES = ["styles.css", "components.css", "article.css", "content.css"];
@@ -33,7 +36,15 @@ function write(outDir, outputPath, text) {
 function copyAssets(outDir) {
   const css = CSS_FILES.map((name) => fs.readFileSync(path.join(ASSETS_DIR, name), "utf8")).join("\n");
   write(outDir, "assets/styles.css", css);
-  write(outDir, "assets/app.js", fs.readFileSync(path.join(ASSETS_DIR, "app.js"), "utf8"));
+  for (const name of ["app.js", "search.js"]) {
+    write(outDir, `assets/${name}`, fs.readFileSync(path.join(ASSETS_DIR, name), "utf8"));
+  }
+  write(outDir, "assets/minisearch.js", fs.readFileSync(MINISEARCH_UMD, "utf8"));
+}
+
+/** Search documents are loaded with a <script> tag (not fetch) so search works from file://. */
+function writeSearchIndex(outDir, docs) {
+  write(outDir, "assets/search-index.js", `window.MYWIKI_SEARCH_DOCS = ${JSON.stringify(docs)};\n`);
 }
 
 function outputBySource(topics) {
@@ -60,6 +71,7 @@ export function buildSite({ contentDir, outDir }) {
   const topics = scanContent(contentDir);
   const links = outputBySource(topics);
   const warnings = [];
+  const searchDocs = [];
   let pages = 0;
 
   prepareOutDir(outDir);
@@ -75,6 +87,15 @@ export function buildSite({ contentDir, outDir }) {
     for (const message of body.warnings) warnings.push(`${posixRel(contentDir, item.source)}: ${message}`);
     const linked = rewriteInternalLinks({ html: body.html, sourceFile: path.resolve(item.source), outputPath, outputBySource: links });
     for (const href of linked.broken) warnings.push(`${posixRel(contentDir, item.source)}: link nội bộ không tìm thấy: ${href}`);
+
+    searchDocs.push({
+      id: searchDocs.length,
+      title: item.title,
+      description: item.description,
+      text: htmlToText(linked.html),
+      section: course ? `${topic.title} › ${course.title}` : topic.title,
+      url: outputPath,
+    });
 
     const main = articleMain({ from: outputPath, topic, course, lessonIndex, title: item.title, bodyHtml: linked.html });
     const ctx = course ? { page: "lesson", topic, article: course, lesson: item } : { page: "article", topic, article: item };
@@ -95,6 +116,7 @@ export function buildSite({ contentDir, outDir }) {
     }
   }
 
+  writeSearchIndex(outDir, searchDocs);
   return { pages, warnings };
 }
 

@@ -76,6 +76,7 @@ function renderSidebar(from, topics, ctx) {
     <span class="search__icon" aria-hidden="true">⌕</span>
     <input class="search__input" type="search" placeholder="Tìm kiếm trong sổ tay" aria-label="Tìm kiếm">
   </form>
+  <div class="search-results" id="search-results" aria-live="polite" hidden></div>
   <nav class="nav" aria-label="Điều hướng nội dung">
 ${nav}
   </nav>
@@ -105,6 +106,11 @@ ${items}
 export function renderPage({ outputPath, title, topics, ctx, main, headings = [] }) {
   const asset = (name) => url(outputPath, `assets/${name}`);
   const toc = headings.length ? renderToc(headings) : "";
+  // Path from this page back to dist/, so search results can link to any page ("" at the root).
+  const root = esc(relativeUrl(outputPath, HOME_OUTPUT).slice(0, -HOME_OUTPUT.length));
+  const scripts = ["minisearch.js", "search-index.js", "search.js", "app.js"]
+    .map((name) => `<script src="${asset(name)}"></script>`)
+    .join("\n  ");
 
   return `<!doctype html>
 <html lang="vi">
@@ -114,7 +120,7 @@ export function renderPage({ outputPath, title, topics, ctx, main, headings = []
   <title>${esc(title)}</title>
   <link rel="stylesheet" href="${asset("styles.css")}">
 </head>
-<body>
+<body data-root="${root}">
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
   <div class="${toc ? "app app--detail" : "app"}">
 ${renderSidebar(outputPath, topics, ctx)}
@@ -123,7 +129,7 @@ ${main}
     </main>
 ${toc}
   </div>
-  <script src="${asset("app.js")}"></script>
+  ${scripts}
 </body>
 </html>
 `;

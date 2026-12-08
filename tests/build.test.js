@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import vm from "node:vm";
 import { buildSite } from "../src/build.js";
 
 function makeTree(files) {
@@ -124,6 +125,41 @@ test("left menu uses the short title while cards keep the full title", () => {
 
   const topicPage = fs.readFileSync(path.join(out, "t/index.html"), "utf8");
   assert.match(topicPage, /Tên rất dài — phụ đề dài dòng/);
+});
+
+test("writes the search index with one document per article and lesson", () => {
+  const { exists, read } = build();
+  assert.ok(exists("assets/minisearch.js"));
+  assert.ok(exists("assets/search.js"));
+  assert.ok(exists("assets/search-index.js"));
+
+  const sandbox = { window: {} };
+  vm.runInNewContext(read("assets/search-index.js"), sandbox);
+  const docs = JSON.parse(JSON.stringify(sandbox.window.MYWIKI_SEARCH_DOCS));
+
+  assert.equal(docs.length, 4);
+  const lesson = docs.find((d) => d.title === "Bài một");
+  assert.equal(lesson.url, "ai/course/mot.html");
+  assert.equal(lesson.section, "AI Engineering › Giáo trình");
+  assert.match(lesson.text, /Phần A/);
+
+  const single = docs.find((d) => d.title === "Bài lẻ");
+  assert.match(single.text, /Nội dung/);
+  assert.doesNotMatch(single.text, /color:red/);
+});
+
+test("every page loads the search scripts in order and knows its path back to the root", () => {
+  const { read } = build();
+  const home = read("index.html");
+  assert.match(home, /data-root=""/);
+  assert.match(home, /src="assets\/search\.js"/);
+
+  const lesson = read("ai/course/mot.html");
+  assert.match(lesson, /data-root="\.\.\/\.\.\/"/);
+  const order = ["minisearch.js", "search-index.js", "search.js", "app.js"].map((name) => lesson.indexOf(`assets/${name}`));
+  assert.ok(order.every((at) => at > 0));
+  assert.deepEqual([...order], [...order].sort((a, b) => a - b));
+  assert.match(lesson, /class="search-results"/);
 });
 
 test("escapes titles so markup in metadata cannot break the page", () => {
